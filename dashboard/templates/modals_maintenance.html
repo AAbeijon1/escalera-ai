@@ -1,0 +1,271 @@
+<div id="tab-mantenimiento" class="tab-content">
+
+    <div class="settings-group-card" style="border-left: 4px solid var(--accent-primary);">
+        <h4 class="settings-group-title">Monitor de Servicios Activos</h4>
+
+        <div style="display:flex; flex-direction:column; gap:8px;">
+
+            <div
+                style="background:#0d1117; padding:12px; border-radius:6px; display:grid; grid-template-columns: 20px 150px 1fr; align-items:center; border:1px solid #30363d;">
+                <div id="led-vigilance" style="width:10px; height:10px; border-radius:50%; background:#333;"></div>
+                <div style="font-size:12px; font-weight:bold; color:#fff;">Juez IA (Alertas)</div>
+                <div style="font-size:11px; color:#8b949e; display:flex; flex-direction:column;">
+                    <span id="status-vigilance-st" style="font-weight:600;">Inactivo</span>
+                    <span id="status-vigilance-to" style="font-size:10px; opacity:0.8;">Destino: -</span>
+                </div>
+            </div>
+
+            <div
+                style="background:#0d1117; padding:12px; border-radius:6px; display:grid; grid-template-columns: 20px 150px 1fr; align-items:center; border:1px solid #30363d;">
+                <div id="led-rep1" style="width:10px; height:10px; border-radius:50%; background:#333;"></div>
+                <div style="font-size:12px; font-weight:bold; color:#fff;">Reporte Pendientes</div>
+                <div style="font-size:11px; color:#8b949e; display:flex; flex-direction:column;">
+                    <span id="status-rep1-st" style="font-weight:600;">Deshabilitado</span>
+                    <span id="status-rep1-to" style="font-size:10px; opacity:0.8;">-</span>
+                </div>
+            </div>
+
+            <div
+                style="background:#0d1117; padding:12px; border-radius:6px; display:grid; grid-template-columns: 20px 150px 1fr; align-items:center; border:1px solid #30363d;">
+                <div id="led-rep2" style="width:10px; height:10px; border-radius:50%; background:#333;"></div>
+                <div style="font-size:12px; font-weight:bold; color:#fff;">Reporte Completo</div>
+                <div style="font-size:11px; color:#8b949e; display:flex; flex-direction:column;">
+                    <span id="status-rep2-st" style="font-weight:600;">Deshabilitado</span>
+                    <span id="status-rep2-to" style="font-size:10px; opacity:0.8;">-</span>
+                </div>
+            </div>
+
+            <div
+                style="background:#0d1117; padding:12px; border-radius:6px; display:grid; grid-template-columns: 20px 150px 1fr; align-items:center; border:1px solid #30363d;">
+                <div id="led-llfix" style="width:10px; height:10px; border-radius:50%; background:#333;"></div>
+                <div style="font-size:12px; font-weight:bold; color:#fff;">Corrección LL000LL</div>
+                <div style="font-size:11px; color:#8b949e; display:flex; flex-direction:column;">
+                    <span id="status-llfix-st" style="font-weight:600;">Inactivo</span>
+                    <span id="status-llfix-to" style="font-size:10px; opacity:0.8;">-</span>
+                </div>
+            </div>
+
+            <div
+                style="background:#0d1117; padding:12px; border-radius:6px; display:grid; grid-template-columns: 20px 150px 1fr; align-items:center; border:1px solid #30363d;">
+                <div id="led-nightdet" style="width:10px; height:10px; border-radius:50%; background:#333;"></div>
+                <div style="font-size:12px; font-weight:bold; color:#fff;">Vigilancia Nocturna</div>
+                <div style="font-size:11px; color:#8b949e; display:flex; flex-direction:column;">
+                    <span id="status-nightdet-st" style="font-weight:600;">Inactivo</span>
+                    <span id="status-nightdet-to" style="font-size:10px; opacity:0.8;">-</span>
+                </div>
+            </div>
+
+            <div
+                style="background:#0d1117; padding:12px; border-radius:6px; display:grid; grid-template-columns: 20px 150px 1fr; align-items:center; border:1px solid #30363d;">
+                <div id="led-glm4" style="width:10px; height:10px; border-radius:50%; background:#333;"></div>
+                <div style="font-size:12px; font-weight:bold; color:#fff;">Auditoría Doble (GLM-4)</div>
+                <div style="font-size:11px; color:#8b949e; display:flex; flex-direction:column;">
+                    <span id="status-glm4-st" style="font-weight:600;">Inactivo</span>
+                    <span id="status-glm4-to" style="font-size:10px; opacity:0.8;">-</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="settings-group-card">
+        <h4 class="settings-group-title" style="color: var(--accent-danger);">Limpieza de Disco</h4>
+        <button class="btn-action" onclick="runPruneEvidence()"
+            style="width:100%; border-color:#f85149; color:#f85149; background: rgba(248, 81, 73, 0.05);">🧹 Limpiar
+            Evidencias Huérfanas</button>
+    </div>
+
+    <div class="settings-group-card">
+        <h4 class="settings-group-title" style="color: var(--accent-primary);">Auditoría IA (General)</h4>
+        <button class="btn-action" onclick="runManualJudgeLost()"
+            style="width:100%; border-color:#2f81f7; color:#2f81f7; background: rgba(47, 129, 247, 0.05);">
+            ⚖️ Corregir Falsos Positivos (Batch 7 días)
+        </button>
+    </div>
+
+    <div class="settings-group-card">
+        <h4 class="settings-group-title" style="color: #a855f7;">Auditoría: Falsos Positivos (LOST)</h4>
+        <button class="btn-action" onclick="runAuditLostLadders()"
+            style="width:100%; border-color:#a855f7; color:#a855f7; background: rgba(168, 85, 247, 0.05);">
+            🕵️ Ejecutar Auditoría IA (Fechas Filtro)
+        </button>
+    </div>
+
+    <div class="settings-group-card" style="margin-top: 15px;">
+        <h4 class="settings-group-title" style="color: #2563eb;">Auditoría de Historial</h4>
+        <button class="btn-action" onclick="runDeepClean()"
+            style="width:100%; border-color:#2563eb; color:#2563eb; background: rgba(37, 99, 235, 0.05); margin-bottom: 10px;">
+            🧹 Ejecutar Limpieza Masiva
+        </button>
+        <button class="btn-action" onclick="runCleanNoLadder()"
+            style="width:100%; border-color:#10b981; color:#10b981; background: rgba(16, 185, 129, 0.05);">
+            🧹 Ejecutar Limpieza SIN escalera
+        </button>
+    </div>
+
+    <div class="settings-group-card" style="margin-top: 15px; border: 1px solid #d97706;">
+        <h4 class="settings-group-title" style="color: #d97706;">🔍 Auditoría Externa (GLM-4)</h4>
+
+        <div
+            style="display:flex; align-items:center; gap:10px; margin-bottom:15px; background: rgba(217, 119, 6, 0.1); padding: 10px; border-radius: 6px;">
+            <input type="checkbox" id="chkGLM4AuditorEnabled" onchange="toggleGLM4Auditor()">
+            <label for="chkGLM4AuditorEnabled"
+                style="color:#d97706; font-weight:bold; cursor:pointer; font-size: 0.9rem;">
+                Doble Juez IA en Alertas (GLM-4)
+            </label>
+        </div>
+
+        <p style="font-size: 0.8rem; color: #aaa; margin-bottom: 15px;">
+            <b>Servicio Background:</b> Si está activo, GLM-4 actuará como 2do juez antes de disparar cualquier alerta
+            roja, corrigiendo la DB automáticamente si detecta un error.
+        </p>
+
+        <hr style="border:0; border-top:1px solid #30363d; margin-bottom:15px;">
+
+        <p style="font-size: 0.8rem; color: #aaa; margin-bottom: 10px;">
+            <b>Herramienta Manual:</b> Investigación masiva en modo "solo notificación". Compara resultados actuales con
+            GLM-4 y envía reporte por email si hay discrepancias.
+        </p>
+        <button class="btn-action" onclick="runExternalAuditGLM4()"
+            style="width:100%; border-color:#d97706; color:#d97706; background: rgba(217, 119, 6, 0.05);">
+            🔍 Iniciar Auditoría (Fechas Filtro)
+        </button>
+    </div>
+    <div class="settings-group-card" style="margin-top: 15px; border: 1px solid #eab308;">
+        <h4 class="settings-group-title" style="color: #eab308; border-bottom-color: #eab308;">
+            🔧 Corrección de Formato: LL000LL
+        </h4>
+
+        <div
+            style="display:flex; align-items:center; gap:10px; margin-bottom:15px; background: rgba(234, 179, 8, 0.1); padding: 10px; border-radius: 6px;">
+            <input type="checkbox" id="chkFixLLEnabled" onchange="toggleLL000LLService()">
+            <label for="chkFixLLEnabled" style="color:#eab308; font-weight:bold; cursor:pointer; font-size: 0.9rem;">
+                Habilitar Corrección Automática (Servicio)
+            </label>
+        </div>
+
+        <p style="font-size: 0.8rem; color: #aaa; margin-bottom: 10px;">
+            Transforma patentes formato <b>AB123CD</b> a <b>AB123C?</b> en el rango seleccionado.
+        </p>
+
+        <button class="btn-action" onclick="runFixLL000LL()"
+            style="width:100%; border-color:#eab308; color:#eab308; background: rgba(234, 179, 8, 0.05);">
+            ✏️ Ejecutar Modificación Manual (Fechas Filtro)
+        </button>
+    </div>
+    <div class="settings-group-card" style="margin-top: 15px; border: 1px solid var(--accent-primary);">
+        <h4 class="settings-group-title" style="color: var(--accent-primary);">🔧 Carga de Evento Manual</h4>
+        <p style="font-size: 0.8rem; color: #aaa; margin-bottom: 10px;">
+            Permite registrar un evento de forma manual ingresando la patente y adjuntando las imágenes de evidencia.
+        </p>
+        <button class="btn-action" onclick="openManualEntryModal()"
+            style="width:100%; border-color:var(--accent-primary); color:var(--accent-primary); background: rgba(47, 129, 247, 0.05);">
+            ➕ Cargar Registro Nuevo
+        </button>
+    </div>
+
+    <!-- NUEVO: AUDITORÍA NOCTURNA -->
+    <div class="settings-group-card" style="margin-top: 15px; border-left: 4px solid #f59e0b;">
+        <h4 class="settings-group-title" style="color: #f59e0b;">🌙 Auditoría Nocturna (YOLOv8m)</h4>
+        <p style="font-size: 0.8rem; color: #aaa; margin-bottom: 10px;">
+            Analiza videos directamente del NVR en el rango horario y fechas seleccionadas usando YOLOv8m.
+        </p>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
+            <div>
+                <label style="display:block; font-size:11px; color:#8b949e; margin-bottom:4px;">📅 Fecha Inicio</label>
+                <input type="date" id="audit-date-from"
+                    style="width:100%; background:#0d1117; border:1px solid #30363d; color:#fff; border-radius:4px; padding:6px; font-size:13px;">
+            </div>
+            <div>
+                <label style="display:block; font-size:11px; color:#8b949e; margin-bottom:4px;">📅 Fecha Fin</label>
+                <input type="date" id="audit-date-to"
+                    style="width:100%; background:#0d1117; border:1px solid #30363d; color:#fff; border-radius:4px; padding:6px; font-size:13px;">
+            </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:20px;">
+            <div>
+                <label style="display:block; font-size:11px; color:#8b949e; margin-bottom:4px;">🕒 Hora Inicio</label>
+                <input type="time" id="audit-time-start" value="20:00"
+                    style="width:100%; background:#0d1117; border:1px solid #30363d; color:#fff; border-radius:4px; padding:6px; font-size:13px; color-scheme: dark;">
+            </div>
+            <div>
+                <label style="display:block; font-size:11px; color:#8b949e; margin-bottom:4px;">🕒 Hora Fin</label>
+                <input type="time" id="audit-time-end" value="06:00"
+                    style="width:100%; background:#0d1117; border:1px solid #30363d; color:#fff; border-radius:4px; padding:6px; font-size:13px; color-scheme: dark;">
+            </div>
+        </div>
+
+
+
+        <div id="night-audit-progress-container" style="display:none; margin-bottom:15px;">
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:#8b949e; margin-bottom:4px;">
+                <span id="night-audit-status-text">Procesando...</span>
+                <span id="night-audit-percentage">0%</span>
+            </div>
+            <div style="height:8px; background:#30363d; border-radius:4px; overflow:hidden;">
+                <div id="night-audit-progress-bar"
+                    style="width:0%; height:100%; background:#f59e0b; transition: width 0.3s;"></div>
+            </div>
+        </div>
+
+        <button id="btn-night-audit" class="btn-action" onclick="runNightAudit()"
+            style="width:100%; border-color:#f59e0b; color:#f59e0b; background: rgba(245, 158, 11, 0.05);">
+            🚀 Iniciar Auditoría Nocturna
+        </button>
+
+        <div id="night-audit-result" style="display:none; margin-top:10px; text-align:center;">
+            <a id="night-audit-pdf-link" href="#" target="_blank" class="btn-action"
+                style="display:inline-block; width:100%; border-color:#10b981; color:#10b981; background: rgba(16, 185, 129, 0.05); text-decoration:none; margin-bottom:15px;">
+                📄 Descargar Reporte PDF Completo
+            </a>
+
+            <div id="night-audit-gallery"
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 400px; overflow-y: auto; padding-right: 5px; scrollbar-width: thin;">
+                <!-- Detecciones dinámicas -->
+            </div>
+        </div>
+    </div>
+
+    <!-- NUEVO: DETECCIÓN NOCTURNA AUTOMÁTICA -->
+    <div class="settings-group-card" style="margin-top: 20px; border-left: 4px solid #8b5cf6;">
+        <h4 class="settings-group-title" style="color: #8b5cf6;">🏎️ Detección Nocturna Automática</h4>
+        <p style="font-size: 0.8rem; color: #aaa; margin-bottom: 15px;">
+            Habilita la vigilancia continua de vehículos en horario nocturno con alertas por email.
+        </p>
+
+        <div
+            style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px; background: rgba(139, 92, 246, 0.05); padding: 10px; border-radius: 6px; border: 1px solid rgba(139, 92, 246, 0.2);">
+            <input type="checkbox" id="night-det-enabled" style="width: 20px; height: 20px; cursor: pointer;">
+            <label for="night-det-enabled"
+                style="font-weight: bold; color: #fff; cursor: pointer; font-size: 14px;">Habilitar Detección</label>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:15px;">
+            <div>
+                <label style="display:block; font-size:11px; color:#8b949e; margin-bottom:4px;">🕒 Hora Inicio</label>
+                <input type="time" id="night-det-start" value="20:00"
+                    style="width:100%; background:#0d1117; border:1px solid #30363d; color:#fff; border-radius:4px; padding:6px; font-size:13px; color-scheme: dark;">
+            </div>
+            <div>
+                <label style="display:block; font-size:11px; color:#8b949e; margin-bottom:4px;">🕒 Hora Fin</label>
+                <input type="time" id="night-det-end" value="06:00"
+                    style="width:100%; background:#0d1117; border:1px solid #30363d; color:#fff; border-radius:4px; padding:6px; font-size:13px; color-scheme: dark;">
+            </div>
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <label style="display:block; font-size:11px; color:#8b949e; margin-bottom:4px;">📧 Email Alertas (separar
+                por comas)</label>
+            <input type="text" id="night-det-emails" placeholder="ejemplo@correo.com"
+                style="width:100%; background:#0d1117; border:1px solid #30363d; color:#fff; border-radius:4px; padding:6px; font-size:13px;">
+        </div>
+
+        <button class="btn-action" onclick="saveNightDetConfig()"
+            style="width:100%; border-color:#8b5cf6; color:#8b5cf6; background: rgba(139, 92, 246, 0.05);">
+            💾 Guardar Configuración Nocturna
+        </button>
+    </div>
+
+</div>

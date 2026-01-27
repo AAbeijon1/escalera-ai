@@ -1,0 +1,6 @@
+psycopg2-binary>=2.9.9
+opencv-python>=4.9.0.80
+numpy>=1.26.4
+python-dotenv>=1.0.1
+openai>=1.14.0 # El SDK de OpenAI es compatible con OpenRouter
+rapidfuzz

@@ -1,0 +1,125 @@
+<div id="helpModal">
+    <div class="settings-content" style="width: 800px; height: 80vh; max-height: 800px;">
+        <div class="history-header" style="background: var(--accent-primary); border-bottom: none;">
+            <div class="history-title" style="color: white; display: flex; align-items: center; gap: 10px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                Guía de Usuario - Escalera AI
+            </div>
+            <button class="close-btn" onclick="closeHelp()" style="color: white; opacity: 0.8;">×</button>
+        </div>
+
+        <div class="settings-body help-guide-body">
+            
+            <div class="help-section">
+                <h3>👋 Bienvenido a Escalera AI</h3>
+                <p>Este sistema monitorea automáticamente si los vehículos de la flota entran o salen con su escalera correspondiente. Su objetivo es generar alertas cuando un vehículo sale con escalera y regresa sin ella (o viceversa).</p>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid var(--border); margin: 20px 0;">
+
+            <div class="help-section">
+                <h3 style="color: var(--accent-primary);">1. Panel de Monitoreo (Pantalla Principal)</h3>
+                <p>Aquí verás el flujo de vehículos en tiempo real.</p>
+
+                <div class="help-grid">
+                    <div class="help-item">
+                        <span class="help-icon">🚨</span>
+                        <div>
+                            <strong>Filtro de Alertas:</strong>
+                            <p>Arriba a la izquierda puedes cambiar entre ver <em>"Solo Alertas"</em> (Incidentes detectados) o <em>"Todos los Eventos"</em> (Todo el historial).</p>
+                        </div>
+                    </div>
+                    <div class="help-item">
+                        <span class="help-icon">🔍</span>
+                        <div>
+                            <strong>Buscador:</strong>
+                            <p>Escribe una patente para filtrar la lista o buscar un vehículo específico en el rango de fechas seleccionado.</p>
+                        </div>
+                    </div>
+                    <div class="help-item">
+                        <span class="help-icon">📅</span>
+                        <div>
+                            <strong>Fechas:</strong>
+                            <p>Selecciona "Desde" y "Hasta" para revisar grabaciones pasadas. Pulsa <strong>Actualizar</strong> para aplicar.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h4>Interpretación de la Tabla:</h4>
+                <ul class="help-list">
+                    <li><strong>AUTORIZADO:</strong> <span class="badge badge-si" style="display:inline; padding: 2px 6px;">SI</span> indica que el vehículo está en la lista permitida. <span class="badge badge-no" style="display:inline; padding: 2px 6px;">NO</span> indica un vehículo desconocido.</li>
+                    <li><strong>DIRECCIÓN:</strong> Indica si el vehículo está Entrando (<span style="color:#3fb950">← ENT</span>) o Saliendo (<span style="color:#d29922">SAL →</span>).</li>
+                    <li><strong>ESCALERA:</strong> El sistema indica si detectó escalera (<span style="color:#58a6ff">CON</span>) o no (<span style="color:#8b949e">SIN</span>).</li>
+                    <li><strong>EVIDENCIAS:</strong> Haz clic en las fotos pequeñas para verlas en tamaño completo.</li>
+                </ul>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid var(--border); margin: 20px 0;">
+
+            <div class="help-section">
+                <h3 style="color: var(--accent-primary);">2. Configuración del Sistema ⚙️</h3>
+                <p>Accede pulsando el botón de engranaje al lado de la ayuda.</p>
+
+                <div class="help-card">
+                    <h4>📋 Listas de Acceso (Whitelist)</h4>
+                    <p>Aquí gestionas qué vehículos están autorizados.</p>
+                    <ul>
+                        <li><strong>Agregar:</strong> Escribe la patente en el campo "NUEVA" y pulsa el botón <strong>(+)</strong>.</li>
+                        <li><strong>Eliminar:</strong> Busca la patente en la lista y pulsa la <strong>(X)</strong> roja para borrarla.</li>
+                    </ul>
+                </div>
+
+                <div class="help-card">
+                    <h4>📊 Reportes Automáticos</h4>
+                    <p>Configura los correos electrónicos que el sistema envía diariamente.</p>
+                    <ul>
+                        <li><strong>Reporte de Pendientes (⚠️):</strong> Vehículos que salieron y no han regresado a la hora configurada.</li>
+                        <li><strong>Reporte Completo (✅):</strong> Resumen de todos los movimientos del día (Ida y Vuelta).</li>
+                        <li><strong>Reporte Retroactivo:</strong> Útil si necesitas generar un reporte manual de un día anterior.</li>
+                    </ul>
+                    <p><em>Recuerda pulsar "GUARDAR CONFIGURACIONES" al final para aplicar los cambios.</em></p>
+                </div>
+
+                <div class="help-card">
+                    <h4>🆔 Identificación (Corrección)</h4>
+                    <p>A veces las cámaras no leen bien una patente (aparece con signos "?").</p>
+                    <ul>
+                        <li>En esta pestaña verás las lecturas dudosas.</li>
+                        <li>Mira la foto, escribe la patente correcta en el recuadro y pulsa el botón de guardar (💾).</li>
+                        <li>Esto ayuda a mantener limpio el historial.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="help-footer">
+                <p>¿Necesitas soporte técnico? Contacta al administrador del sistema.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Estilos específicos para la Guía */
+    .help-guide-body { font-family: 'Inter', sans-serif; line-height: 1.6; color: #e6edf3; }
+    .help-section h3 { margin-top: 0; margin-bottom: 15px; font-size: 1.2rem; }
+    .help-section h4 { margin-top: 15px; margin-bottom: 8px; color: #fff; font-weight: 600; }
+    .help-section p { margin-bottom: 10px; font-size: 0.9rem; color: #8b949e; }
+    
+    .help-grid { display: grid; grid-template-columns: 1fr; gap: 15px; margin-bottom: 20px; }
+    @media (min-width: 600px) { .help-grid { grid-template-columns: 1fr 1fr 1fr; } }
+    
+    .help-item { background: rgba(255,255,255,0.03); padding: 10px; border-radius: 8px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+    .help-icon { font-size: 1.5rem; }
+    .help-item strong { display: block; color: #fff; font-size: 0.85rem; margin-bottom: 4px; }
+    .help-item p { margin: 0; font-size: 0.8rem; }
+
+    .help-list { padding-left: 20px; font-size: 0.9rem; color: #8b949e; }
+    .help-list li { margin-bottom: 8px; }
+    .help-list strong { color: #e6edf3; }
+
+    .help-card { background: var(--bg-card); padding: 15px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 15px; }
+    .help-card ul { padding-left: 20px; margin: 0; font-size: 0.85rem; color: #8b949e; }
+    .help-card li { margin-bottom: 5px; }
+
+    .help-footer { margin-top: 30px; text-align: center; padding: 20px; background: rgba(47, 129, 247, 0.1); border-radius: 8px; color: var(--accent-primary); font-weight: 600; font-size: 0.9rem; }
+</style>

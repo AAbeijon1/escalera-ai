@@ -1,0 +1,14 @@
+{
+  "pending_report": {
+    "enabled": true,
+    "time": "14:30:00",
+    "email": "\"aabeijon1@gmail.com\", \"walter.cosentino@istorming.com.ar\"",
+    "last_run": "2026-01-26"
+  },
+  "full_report": {
+    "enabled": false,
+    "time": "14:28:00",
+    "email": "aabeijon1@gmail.com",
+    "last_run": "2026-01-14"
+  }
+}

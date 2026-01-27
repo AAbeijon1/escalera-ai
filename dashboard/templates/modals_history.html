@@ -1,0 +1,18 @@
+<div id="historyModal">
+    <div class="history-content">
+      <div class="history-header">
+          <div class="history-title">Historial: <span id="histPlate" style="color:var(--accent-primary)"></span></div>
+          <button class="btn-action btn-sm" onclick="downloadHistoryReport()" style="margin-left:auto; margin-right:10px;">📄 PDF</button>
+          <button class="close-btn" onclick="closeHistory()">×</button>
+      </div>
+      <div class="history-body" id="historyBody"></div>
+    </div>
+</div>
+
+<div id="imgModal" onclick="if(event.target===this) closeImgModal()">
+    <span class="close-modal-btn" onclick="closeImgModal()">&times;</span>
+    <img id="modalImg" src="">
+    <div id="modalCaption" class="modal-caption"></div>
+</div>
+
+<div id="toast"></div>

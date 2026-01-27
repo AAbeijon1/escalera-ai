@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Escaleras (v6) – Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://unpkg.com/modern-css-reset/dist/reset.min.css" rel="stylesheet">
+  <style>
+    :root { --bg:#0b1220; --card:#151b2b; --muted:#9aa5b1; --ok:#14b8a6; --warn:#f59e0b; --bad:#ef4444; --tag:#1f2937; }
+    body { background: var(--bg); color: #ffffff; font: 15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, sans-serif; padding: 10px; margin: 0; }
+    h1 { font-size: 20px; margin: 6px 0 12px; font-weight: 700; color: #ffffff; }
+    
+    .row { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; }
+    .card { background: var(--card); border-radius: 10px; padding: 10px; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+    
+    .kpi { display:flex; align-items: baseline; gap: 8px; }
+    .kpi .v { font-size: 24px; font-weight: 700; color: #ffffff; }
+    .kpi small { color: var(--muted); font-size: 12px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    
+    .grid2 { grid-column: span 6; }
+    .grid3 { grid-column: span 4; }
+    .grid4 { grid-column: span 3; }
+    .grid12 { grid-column: span 12; }
+    
+    .filters { display:flex; gap:8px; flex-wrap: wrap; align-items: center; padding: 8px 0; }
+    label { display:flex; flex-direction: column; gap:4px; font-size: 12px; color:#cbd5e1; }
+    input, select { background:#0f172a; color:#ffffff; border:1px solid #334155; border-radius:8px; padding:6px 8px; min-width:100px; font-size:12px; }
+    button { background:#334155; border:0; color:#ffffff; border-radius:8px; padding:6px 10px; cursor:pointer; font-size:12px; }
+    button.primary { background:#2563eb; }
+    
+    table { width:100%; border-collapse:collapse; }
+    th, td { text-align:left; padding:6px 8px; border-bottom:1px solid #1f2937; vertical-align:top; color: #ffffff; font-size:12px; }
+    th { color:#a6b1c2; font-size:11px; text-transform:uppercase; letter-spacing:.04em; }
+    
+    .badge { display:inline-block; padding:2px 6px; border-radius:999px; font-size:11px; font-weight:700; color: #ffffff; }
+    .b-wl { background:#1d4ed8; }
+    .b-nowl { background:#4b5563; color: #d1d5db; }
+    
+    .thumbs { display:flex; gap:4px; align-items:center; }
+    .thumbs img { width: 60px; height: 42px; object-fit: cover; border-radius: 4px; border: 1px solid #1f2937; cursor: pointer; transition: transform 0.2s; }
+    .thumbs img:hover { transform: scale(1.1); }
+    
+    .right { text-align:right; }
+    .small { font-size:11px; }
+    a { color:#93c5fd; text-decoration:none; } a:hover { text-decoration:underline; }
+    .row-ctrl { display:flex; gap:6px; align-items:center; }
+    .row-ctrl input { width:80px; font-size:11px; }
+    
+    /* --- Select tipo Pastilla --- */
+    .select-pill {
+        appearance: none; -webkit-appearance: none; border: none; border-radius: 20px;
+        padding: 5px 15px; font-size: 11px; font-weight: 700; color: white; cursor: pointer;
+        text-align: center; text-align-last: center; outline: none;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: background-color 0.2s, transform 0.1s;
+        width: 80px;
+    }
+    .select-pill:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .style-in { background-color: #10b981; border: 1px solid #059669; }
+    .style-out { background-color: #f97316; border: 1px solid #ea580c; }
+    .style-con { background-color: #065f46; border: 1px solid #059669; }
+    .style-sin { background-color: #7f1d1d; border: 1px solid #ea580c; }
+    .select-pill option { background-color: #151b2b; color: white; font-weight: normal; }
+
+    /* Modal */
+    .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.8); padding-top: 60px; }
+    .modal-content { background-color: #151b2b; margin: auto; padding: 16px; border: 1px solid #334155; width: 80%; max-width: 800px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); position: relative; }
+    .close { color: #aaa; float: right; font-size: 24px; font-weight: bold; cursor: pointer; }
+    .modal-title { font-size: 16px; margin-bottom: 8px; color: #ffffff; }
+    .modal-image { width: 100%; height: auto; border-radius: 6px; margin-top: 8px; }
+
+    /* Skeleton */
+    .skeleton-row { height: 40px; background: linear-gradient(90deg, #1f2937 0%, #2d3748 50%, #1f2937 100%); animation: pulse 1.5s infinite; border-radius: 6px; margin-bottom: 2px; }
+    @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
+
+    /* Chart */
+    .chart-container { height: 120px; margin: 8px 0; cursor: pointer; } 
+    .chart-container canvas { height: 100% !important; }
+
+    /* Toast */
+    #toast { visibility: hidden; min-width: 250px; background-color: #1e40af; color: #ffffff; text-align: center; border-radius: 6px; padding: 12px 20px; position: fixed; z-index: 2000; left: 50%; top: 20px; transform: translateX(-50%); box-shadow: 0 4px 12px rgba(0,0,0,0.3); font-weight: 600; }
+    #toast.show { visibility: visible; animation: fadeInOut 3s; }
+    @keyframes fadeInOut { 0% { opacity: 0; transform: translate(-50%, -30px); } 10% { opacity: 1; transform: translate(-50%, 0); } 90% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -30px); } }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <h1>Escaleras (v6) – Dashboard</h1>
+
+  <div class="card grid12">
+    <div class="filters" id="filters">
+      <label>Fecha desde<input type="date" id="f_desde" onchange="resetLoad()"></label>
+      <label>Fecha hasta<input type="date" id="f_hasta" onchange="resetLoad()"></label>
+      <label>Cámara
+        <select id="f_cam" onchange="resetLoad()"><option value="">Todas</option><option value="16">16</option><option value="17">17</option></select>
+      </label>
+      <label>Dirección
+        <select id="f_dir" onchange="resetLoad()"><option value="">Entra/Sale</option><option value="Entra">Entra</option><option value="Sale">Sale</option></select>
+      </label>
+      <label>Escalera
+        <select id="f_estado" onchange="resetLoad()"><option value="">CON/SIN</option><option value="CON">CON</option><option value="SIN">SIN</option><option value="UNKNOWN">UNKNOWN</option></select>
+      </label>
+      <label>Patente<input type="text" id="f_plate" placeholder="AA135VG" onchange="resetLoad()"></label>
+      <label>Whitelist
+        <select id="f_wl" onchange="resetLoad()"><option value="ALL">Todos</option><option value="ONLY_HIT">Sólo WL</option><option value="ONLY_NOHIT">No WL</option></select>
+      </label>
+      <label>Alertas Escalera
+        <select id="f_alerts" onchange="resetLoad()">
+            <option value="">-- Sin Filtro --</option>
+            <option value="LOST">🚨 Perdió Escalera</option>
+            <option value="GAINED">⚠️ Ganó Escalera</option>
+        </select>
+      </label>
+      <button type="button" id="btn_clear">Limpiar</button>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="row" style="margin-top:8px; gap:8px;">
+    <div class="card grid3" style="display:flex; flex-direction:column; justify-content:center; align-items:center; background: #1e40af; padding:8px;">
+      <small style="font-size: 12px; color: #a5f3fc; margin-bottom: 2px;">Diferencia Neta</small>
+      <div class="v" id="k_diferencia" style="font-size: 32px; line-height: 1;">–</div>
+      <small style="color: #a5f3fc; font-size: 10px;">(Entra con - Sale con)</small>
+    </div>
+    <div class="card grid3" style="padding:8px;">
+      <div class="kpi"><div class="v" id="k_in_con">–</div><small>Entra con Escalera</small></div>
+      <div class="kpi" style="margin-top: 8px;"><div class="v" id="k_in_sin">–</div><small>Entra sin Escalera</small></div>
+    </div>
+    <div class="card grid3" style="padding:8px;">
+      <div class="kpi"><div class="v" id="k_out_con">–</div><small>Sale con Escalera</small></div>
+      <div class="kpi" style="margin-top: 8px;"><div class="v" id="k_out_sin">–</div><small>Sale sin Escalera</small></div>
+    </div>
+    <div class="card grid3" style="padding:8px;">
+      <div class="kpi"><div class="v" id="k_total">–</div><small>Total Eventos</small></div>
+      <div class="small muted" style="margin-top: 8px; font-size:10px;">OCR: <span id="k_ocr">–</span> / WL Hits: <span id="k_wlhits">–</span></div>
+    </div>
+  </div>
+
+  <!-- Gráfico -->
+  <div class="card grid12" style="margin-top:8px; padding:8px;">
+    <div class="chart-container"><canvas id="chart1"></canvas></div>
+  </div>
+
+  <!-- Tabla -->
+  <div class="card grid12" style="margin-top:8px; padding:8px; overflow: hidden;">
+    <table id="tbl">
+      <thead>
+        <tr>
+          <th>ID</th><th>Fecha</th><th>Cam</th><th>Dir</th>
+          <th>Escalera</th><th>Conf</th>
+          <th>OCR</th><th>Conf OCR</th><th>WL</th>
+          <th>Evidencias</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="tbl-body"></tbody>
+    </table>
+    <div class="small muted" id="count" style="text-align: center; padding: 8px; font-size:11px;">Cargando eventos...</div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast">🎉 <span id="toast-text">Nuevos eventos detectados</span></div>
+
+  <!-- Modal -->
+  <div id="imageModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <div class="modal-title">Imagen</div>
+      <img id="modalImage" class="modal-image" src="" alt="Imagen ampliada">
+    </div>
+  </div>
+
+<script>
+let lastKnownEventId = 0;
+let lastCheckedEventId = 0;
+
+function paramsFromFilters(){
+  const q = new URLSearchParams();
+  const f = (id)=>document.getElementById(id).value;
+  if(f('f_desde')) q.set('date_from', f('f_desde'));
+  if(f('f_hasta')) q.set('date_to', f('f_hasta'));
+  if(f('f_cam')) q.set('camera_id', f('f_cam'));
+  if(f('f_dir')) q.set('direccion', f('f_dir'));
+  if(f('f_estado')) q.set('estado', f('f_estado'));
+  if(f('f_plate')) q.set('search_placa', f('f_plate'));
+  if(f('f_wl')) q.set('wl_filter', f('f_wl'));
+  const alertType = document.getElementById('f_alerts').value;
+  if(alertType) q.set('alert_type', alertType);
+  return q;
+}
+
+async function loadKPIs(){
+  try {
+    const res = await fetch('/api/kpis?' + paramsFromFilters().toString());
+    if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+    const k = await res.json();
+
+    document.getElementById('k_total').textContent = k.total_eventos ?? 0;
+    document.getElementById('k_ocr').textContent = k.ocr_count ?? 0;
+    document.getElementById('k_wlhits').textContent = k.wl_hits ?? 0;
+    document.getElementById('k_diferencia').textContent = k.diferencia_escaleras ?? '–';
+    document.getElementById('k_in_con').textContent = k.by_dir_estado?.Entra?.CON ?? 0;
+    document.getElementById('k_in_sin').textContent = k.by_dir_estado?.Entra?.SIN ?? 0;
+    document.getElementById('k_out_con').textContent = k.by_dir_estado?.Sale?.CON ?? 0;
+    document.getElementById('k_out_sin').textContent = k.by_dir_estado?.Sale?.SIN ?? 0;
+
+    const ctx = document.getElementById('chart1').getContext('2d');
+    if (window._chart1) window._chart1.destroy();
+    window._chart1 = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['CON','SIN','UNKNOWN'],
+        datasets: [{
+          label: 'Eventos',
+          data: [k.estado?.CON ?? 0, k.estado?.SIN ?? 0, k.estado?.UNKNOWN ?? 0],
+          backgroundColor: ['#065f46', '#7f1d1d', '#374151']
+        }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true, ticks: { font: { size: 10 } } },
+          x: { ticks: { font: { size: 10 } } }
+        },
+        // ✅ EVENTO TOGGLE CLICK
+        onClick: (event, elements) => {
+            if (elements.length > 0) {
+                const index = elements[0].index;
+                const labels = ['CON', 'SIN', 'UNKNOWN'];
+                const clickedState = labels[index];
+                
+                if (clickedState === 'UNKNOWN') return; // Ignoramos unknown
+
+                const estadoSelect = document.getElementById('f_estado');
+                
+                if (estadoSelect.value === clickedState) {
+                    // Si ya estaba seleccionado, limpiar filtro
+                    estadoSelect.value = "";
+                } else {
+                    // Si no, seleccionar
+                    estadoSelect.value = clickedState;
+                }
+                
+                resetLoad(); // Recargar todo
+            }
+        }
+      }
+    });
+  } catch (error) { console.error("Error al cargar KPIs:", error); }
+}
+
+function badgeEsc(e){
+  if (e==='CON') return '<span class="badge b-con">CON</span>';
+  if (e==='SIN') return '<span class="badge b-sin">SIN</span>';
+  return '<span class="badge b-unk">UNKNOWN</span>';
+}
+
+function updatePillColor(el) {
+    el.classList.remove('style-in', 'style-out', 'style-con', 'style-sin');
+    if (el.classList.contains('dir-pill')) {
+        if (el.value === 'IN') el.classList.add('style-in');
+        else el.classList.add('style-out');
+    } else if (el.classList.contains('escalera-pill')) {
+        if (el.value === 'true') el.classList.add('style-con');
+        else el.classList.add('style-sin');
+    }
+}
+
+async function saveEscalera(eventId, newHasEscaleraStr) {
+    const newHasEscalera = newHasEscaleraStr === 'true';
+    if (!eventId) { alert('No hay evento para editar.'); return; }
+    try {
+        const res = await fetch('/api/escalera/update', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ event_id: eventId, new_has_escalera: newHasEscalera })
+        });
+        const j = await res.json();
+        if (!res.ok || !j.ok) { alert('Error: ' + (j.error || res.statusText)); return; }
+        await resetLoad();
+    } catch (error) { console.error(error); alert("Error de conexión"); }
+}
+
+async function saveOCR(pid, plate, auth){
+  if (!pid) return;
+  const res = await fetch('/api/ocr/update', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ pid: pid, user_plate: plate ?? undefined, user_auth: auth })
+  });
+  const j = await res.json();
+  if (!res.ok || !j.ok) { alert('Error: ' + (j.error || res.statusText)); return; }
+  await resetLoad();
+}
+
+async function saveDirection(eventId, newDirection) {
+  if (!eventId) return;
+  try {
+      const res = await fetch('/api/direction/update', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ event_id: eventId, new_direction: newDirection })
+      });
+      const j = await res.json();
+      if (!res.ok || !j.ok) { alert('Error: ' + (j.error || res.statusText)); return; }
+      await resetLoad();
+  } catch (error) { console.error(error); alert("Error de conexión"); }
+}
+
+async function deleteEvent(eventId) {
+  if (!confirm(`¿Eliminar evento ${eventId}?`)) return;
+  try {
+      const res = await fetch(`/api/event/${eventId}`, { method: 'DELETE' });
+      const j = await res.json();
+      if (!res.ok || !j.ok) { alert('Error: ' + (j.error || res.statusText)); return; }
+      await resetLoad();
+  } catch (error) { console.error(error); alert("Error de conexión"); }
+}
+
+async function openFullImage(eventId, imgType) {
+  const modal = document.getElementById('imageModal');
+  const modalImg = document.getElementById('modalImage');
+  const titles = { 'img_patente': 'Patente', 'img_auto': 'Vehículo', 'img_parabrisas': 'Parabrisas' };
+  document.querySelector('.modal-title').textContent = titles[imgType] || 'Imagen';
+  modalImg.src = '';
+  modal.style.display = "block";
+  try {
+    const res = await fetch(`/api/event/${eventId}/full/${imgType}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const { image_b64 } = await res.json();
+    modalImg.src = `data:image/jpeg;base64,${image_b64}`;
+  } catch (err) { console.error(err); alert("Error al cargar imagen."); }
+}
+
+document.querySelector('.close').addEventListener('click', () => { document.getElementById('imageModal').style.display = "none"; });
+window.addEventListener('click', (event) => { if (event.target == document.getElementById('imageModal')) document.getElementById('imageModal').style.display = "none"; });
+
+let loading = false;
+let hasMore = true;
+let offset = 0;
+const LIMIT = 50;
+
+function showSkeletonRows(count = 5) {
+  const tbody = document.getElementById('tbl-body');
+  tbody.innerHTML = '';
+  for (let i = 0; i < count; i++) {
+    const skeleton = document.createElement('tr');
+    skeleton.className = 'skeleton-row';
+    skeleton.style.height = '40px';
+    tbody.appendChild(skeleton);
+  }
+}
+
+function formatDate(isoStr) {
+  const d = new Date(isoStr);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+async function loadMoreEvents() {
+  if (loading || !hasMore) return;
+  loading = true;
+  const q = paramsFromFilters();
+  q.set('limit', LIMIT);
+  q.set('offset', offset);
+  
+  try {
+    const res = await fetch('/api/events?' + q.toString());
+    const { items, count } = await res.json();
+    const tbody = document.getElementById('tbl-body');
+    if (offset === 0) tbody.innerHTML = '';
+    
+    if (items.length === 0 && offset === 0) {
+      tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; padding:12px; color:#9aa5b1; font-size:12px;">No hay eventos</td></tr>';
+      hasMore = false;
+      document.getElementById('count').textContent = '0 eventos';
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    items.forEach(it => {
+      const wl = it.wl ? '<span class="badge b-wl">Autorizado</span>' : (it.plate_text ? '<span class="badge b-nowl">No Permitido</span>' : '');
+      const plateText = it.plate_text ?? '';
+      const pid = it.plate_pid ?? null;
+      const controls = pid
+        ? `<div class="row-ctrl"><input size="8" id="pl_${pid}" type="text" value="${plateText}" style="font-size:11px;"><button onclick="saveOCR(${pid}, document.getElementById('pl_${pid}').value, null)" style="font-size:10px; padding:2px 4px;">Guardar</button></div>`
+        : `<span class="small muted" style="font-size:10px;">— sin OCR —</span>`;
+
+      const effectiveDir = it.user_direction || (it.direccion === 'Entra' ? 'IN' : 'OUT');
+      const dirClass = effectiveDir === 'IN' ? 'style-in' : 'style-out';
+      const dirSelect = `
+        <select class="select-pill dir-pill ${dirClass}" 
+                onchange="updatePillColor(this); saveDirection(${it.id}, this.value)">
+          <option value="IN" ${effectiveDir === 'IN' ? 'selected' : ''}>Entra</option>
+          <option value="OUT" ${effectiveDir === 'OUT' ? 'selected' : ''}>Sale</option>
+        </select>
+      `;
+
+      const effectiveHasEscalera = it.has_escalera; 
+      const escClass = effectiveHasEscalera ? 'style-con' : 'style-sin';
+      const escaleraSelect = `
+        <select class="select-pill escalera-pill ${escClass}" 
+                onchange="updatePillColor(this); saveEscalera(${it.id}, this.value)">
+          <option value="true" ${effectiveHasEscalera ? 'selected' : ''}>CON</option>
+          <option value="false" ${!effectiveHasEscalera ? 'selected' : ''}>SIN</option>
+        </select>
+      `;
+
+      const actions = `<button onclick="deleteEvent(${it.id})" style="background: #ef4444; color: white; padding: 2px 4px; font-size: 9px;">Borrar</button>`;
+      const thumbImg = (thumbUrl, event_id, imgType, alt) => {
+        if (!thumbUrl) return '';
+        return `<img src="${thumbUrl}" alt="${alt}" onclick="openFullImage(${event_id}, '${imgType}')" style="cursor: zoom-in;">`;
+      };
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${it.id}</td>
+        <td class="small">${formatDate(it.ts)}</td>
+        <td>${it.camara_id}</td>
+        <td>${dirSelect}</td>
+        <td>${escaleraSelect}</td>
+        <td class="right">–</td>
+        <td>${controls}</td>
+        <td class="right">–</td>
+        <td>${wl}</td>
+        <td class="thumbs">
+          ${thumbImg(it.plate_url_thumb, it.event_id, 'img_patente', 'Patente')}
+          ${thumbImg(it.frame_url_thumb, it.event_id, 'img_auto', 'Vehículo')}
+        </td>
+        <td>${actions}</td>
+      `;
+      fragment.appendChild(tr);
+    });
+    tbody.appendChild(fragment);
+    
+    if (items.length > 0 && offset === 0) {
+      lastKnownEventId = items[0].id;
+      lastCheckedEventId = items[0].id;
+    }
+    if (items.length < LIMIT) hasMore = false; else offset += LIMIT;
+    document.getElementById('count').textContent = `${offset + items.length - (hasMore ? LIMIT : 0)} eventos cargados`;
+  } catch (error) { console.error("Error cargando eventos:", error); } finally { loading = false; }
+}
+
+async function resetLoad() {
+  loading = false; hasMore = true; offset = 0;
+  document.getElementById('tbl-body').innerHTML = '';
+  showSkeletonRows(5);
+  await loadKPIs();
+  await loadMoreEvents();
+}
+
+document.getElementById('btn_clear').addEventListener('click', () => {
+  for (const id of ['f_desde','f_hasta','f_cam','f_dir','f_estado','f_plate','f_wl','f_alerts']) {
+    const el = document.getElementById(id);
+    if (el.tagName === 'SELECT') el.selectedIndex = 0;
+    else if (el.type === 'checkbox') el.checked = false; 
+    else el.value = '';
+  }
+  resetLoad();
+});
+
+window.addEventListener('scroll', () => {
+  const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
+  if (scrollTop + clientHeight >= scrollHeight - 500 && !loading && hasMore) loadMoreEvents();
+});
+
+async function checkForNewEvents() {
+  try {
+    const res = await fetch('/api/latest-event-id');
+    const { latest_event_id } = await res.json();
+    if (latest_event_id > lastCheckedEventId) {
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+      lastCheckedEventId = latest_event_id;
+    }
+  } catch (err) { console.warn(err); }
+}
+
+resetLoad();
+loadKPIs();
+setInterval(checkForNewEvents, 10_000);
+</script>
+</body>
+</html>
