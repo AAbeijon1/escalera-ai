@@ -33,21 +33,62 @@
 
             <div style="width: 1px; height: 20px; background: var(--border); margin: 0 5px;"></div>
 
-            <a href="/logout" title="Cerrar Sesión"
-                style="text-decoration: none; display: flex; align-items: center; gap: 8px; padding: 5px 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; color: var(--text-main); transition: all 0.2s;">
-                {% if user == "NetandWork" %}
-                <div
-                    style="width: 24px; height: 24px; background: #8b5cf6; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: bold; color: white; box-shadow: 0 0 10px rgba(139, 92, 246, 0.3);">
-                    NW
+            <!-- User Profile Dropdown -->
+            <div style="position: relative;">
+                <button onclick="toggleUserDropdown()" title="Perfil de Usuario"
+                    style="cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 5px 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; color: var(--text-main); transition: all 0.2s;">
+                    {% if user == "NetandWork" %}
+                    <div
+                        style="width: 24px; height: 24px; background: #8b5cf6; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: bold; color: white; box-shadow: 0 0 10px rgba(139, 92, 246, 0.3);">
+                        NW
+                    </div>
+                    {% else %}
+                    <div
+                        style="width: 24px; height: 24px; background: var(--accent-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: bold; color: white; box-shadow: 0 0 10px rgba(47, 129, 247, 0.3);">
+                        IS
+                    </div>
+                    {% endif %}
+                    <span style="font-size: 0.8rem; font-weight: 600;">{{ user }}</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+
+                <div id="userDropdown"
+                    style="display: none; position: absolute; top: 110%; right: 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; min-width: 180px; overflow: hidden;">
+                    <a href="#" onclick="openProfileModal(); toggleUserDropdown(); return false;"
+                        style="display: block; padding: 10px 15px; color: var(--text-main); text-decoration: none; font-size: 0.9rem; transition: background 0.2s;">
+                        🔑 Cambiar Contraseña
+                    </a>
+                    <div style="height: 1px; background: var(--border);"></div>
+                    <a href="/logout"
+                        style="display: block; padding: 10px 15px; color: #f85149; text-decoration: none; font-size: 0.9rem; transition: background 0.2s;">
+                        🚪 Cerrar Sesión
+                    </a>
                 </div>
-                {% else %}
-                <div
-                    style="width: 24px; height: 24px; background: var(--accent-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: bold; color: white; box-shadow: 0 0 10px rgba(47, 129, 247, 0.3);">
-                    IS
-                </div>
-                {% endif %}
-                <span style="font-size: 0.8rem; font-weight: 600;">Cerrar Sesión</span>
-            </a>
+            </div>
+
+            <script>
+                function toggleUserDropdown() {
+                    const dd = document.getElementById('userDropdown');
+                    dd.style.display = dd.style.display === 'none' ? 'block' : 'none';
+
+                    // Close when clicking outside
+                    if (dd.style.display === 'block') {
+                        document.addEventListener('click', closeUserDropdownOutside);
+                    } else {
+                        document.removeEventListener('click', closeUserDropdownOutside);
+                    }
+                }
+
+                function closeUserDropdownOutside(e) {
+                    if (!e.target.closest('#userDropdown') && !e.target.closest('button[onclick="toggleUserDropdown()"]')) {
+                        document.getElementById('userDropdown').style.display = 'none';
+                        document.removeEventListener('click', closeUserDropdownOutside);
+                    }
+                }
+            </script>
         </div>
     </div>
     <div style="display: flex; gap: 10px; align-items: center; margin-top: 10px;">
