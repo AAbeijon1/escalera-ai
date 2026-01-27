@@ -1,10 +1,27 @@
 import os
 import logging
 import threading
+import psycopg2
 from dotenv import load_dotenv
 from fastapi.templating import Jinja2Templates
 
 load_dotenv()
+
+# --- DB CONFIG (Defined later or use duplicating env vars here for early access if needed, but better to dedup) ---
+# Actually, since DB_CONFIG is already defined later in the file (lines 45-51), we should just use that or move it up.
+# Let's move everything up to be clean.
+
+# --- DB CONFIG ---
+DB_CONFIG = {
+    'host': os.getenv('DB_HOST', 'localhost'),
+    'port': os.getenv('DB_PORT', '5432'),
+    'database': os.getenv('DB_NAME', 'escalera'),
+    'user': os.getenv('DB_USER', 'postgres'),
+    'password': os.getenv('DB_PASSWORD', ''),
+}
+
+def get_db_connection():
+    return psycopg2.connect(**DB_CONFIG)
 
 # --- LOGGING ---
 logging.basicConfig(
@@ -34,13 +51,7 @@ os.makedirs(os.path.dirname(DAILY_REPORT_CONFIG_PATH), exist_ok=True)
 templates = Jinja2Templates(directory=TEMPLATES_DIR)
 
 # --- DB CONFIG ---
-DB_CONFIG = {
-    'host': os.getenv('DB_HOST', 'localhost'),
-    'port': os.getenv('DB_PORT', '5432'),
-    'database': os.getenv('DB_NAME', 'escalera'),
-    'user': os.getenv('DB_USER', 'postgres'),
-    'password': os.getenv('DB_PASSWORD', ''),
-}
+
 
 # --- NVR & EMAIL ---
 NVR_USER = os.getenv("NVR_USER", "")
