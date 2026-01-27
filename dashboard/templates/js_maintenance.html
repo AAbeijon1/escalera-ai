@@ -478,4 +478,111 @@
             showToast("Error de red", "error");
         }
     }
+
+    // --- GESTIÓN DE USUARIOS ---
+
+    // 1. Cargar lista de usuarios
+    async function loadUserList() {
+        const tbody = document.getElementById('usersTableBody');
+        if (!tbody) return; // Si no es admin, no existe la tabla
+
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:10px;">Cargando...</td></tr>';
+
+        try {
+            const res = await fetch('/api/users');
+            const users = await res.json();
+
+            if (res.status !== 200) throw new Error("Error loading");
+
+            tbody.innerHTML = '';
+            users.forEach(u => {
+                const tr = document.createElement('tr');
+                tr.style.borderBottom = '1px solid var(--border)';
+                tr.innerHTML = `
+                    <td style="padding: 8px;">${u.id}</td>
+                    <td style="padding: 8px; font-weight:bold;">${u.username}</td>
+                    <td style="padding: 8px;">${u.is_admin ? '<span style="color:#f85149">Admin</span>' : 'Usuario'}</td>
+                    <td style="padding: 8px;">
+                        <button class="btn-action" style="padding:2px 8px; font-size:0.8rem;" onclick="openAdminPasswordModal('${u.username}')">🔑 Resetear Clave</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        } catch (e) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:red;">Error cargando usuarios</td></tr>';
+        }
+    }
+
+    // 2. Admin cambia password de otro
+    let currentTargetUser = null;
+
+    function openAdminPasswordModal(username) {
+        currentTargetUser = username;
+        document.getElementById('targetUserSpan').textContent = username;
+        document.getElementById('adminNewPassword').value = '';
+        document.getElementById('adminPasswordModal').style.display = 'flex';
+    }
+
+    function closeAdminPasswordModal() {
+        document.getElementById('adminPasswordModal').style.display = 'none';
+        currentTargetUser = null;
+    }
+
+    async function submitAdminChangePassword() {
+        if (!currentTargetUser) return;
+        const newPass = document.getElementById('adminNewPassword').value;
+        if (!newPass) { showToast("Ingresa una contraseña", "error"); return; }
+
+        try {
+            const res = await fetch('/api/users/change_password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: currentTargetUser, new_password: newPass })
+            });
+            const d = await res.json();
+            if (d.success) {
+                showToast("Contraseña actualizada con éxito", "success");
+                closeAdminPasswordModal();
+            } else {
+                showToast("Error al actualizar", "error");
+            }
+        } catch (e) { showToast("Error de red", "error"); }
+    }
+
+    // 3. Usuario cambia SU password
+    function openProfileModal() {
+        document.getElementById('selfNewPassword').value = '';
+        document.getElementById('profilePasswordModal').style.display = 'flex';
+    }
+
+    function closeProfileModal() {
+        document.getElementById('profilePasswordModal').style.display = 'none';
+    }
+
+    async function submitSelfChangePassword() {
+        const newPass = document.getElementById('selfNewPassword').value;
+        if (!newPass) { showToast("Ingresa una contraseña", "error"); return; }
+
+        try {
+            const res = await fetch('/api/profile/change_password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ new_password: newPass })
+            });
+            const d = await res.json();
+            if (d.success) {
+                showToast("Tu contraseña ha sido actualizada", "success");
+                closeProfileModal();
+            } else {
+                showToast("Error al actualizar", "error");
+            }
+        } catch (e) { showToast("Error de red", "error"); }
+    }
+
+    // Hook para cargar usuarios al abrir mantenimiento
+    const _oldOpenSettings = window.openSettings;
+    window.openSettings = function () {
+        _oldOpenSettings();
+        loadUserList();
+    };
 </script>

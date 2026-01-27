@@ -268,4 +268,63 @@
         </button>
     </div>
 
+    <!-- NUEVO: GESTIÓN DE USUARIOS (Solo Admin) -->
+    {% if request.session.is_admin %}
+    <div class="settings-group-card" style="margin-top: 20px; border-left: 4px solid #f85149;">
+        <h4 class="settings-group-title" style="color: #f85149;">👥 Gestión de Usuarios</h4>
+        <p style="font-size: 0.8rem; color: #aaa; margin-bottom: 15px;">
+            Administración de usuarios y restablecimiento de contraseñas.
+        </p>
+
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 15px; font-size: 0.9rem;">
+            <thead>
+                <tr style="border-bottom: 1px solid var(--border); text-align: left;">
+                    <th style="padding: 8px; color: var(--text-muted);">ID</th>
+                    <th style="padding: 8px; color: var(--text-muted);">Usuario</th>
+                    <th style="padding: 8px; color: var(--text-muted);">Rol</th>
+                    <th style="padding: 8px; color: var(--text-muted);">Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="usersTableBody">
+                <!-- Se llena dinámicamente -->
+            </tbody>
+        </table>
+
+        <button class="btn-action" onclick="loadUserList()"
+            style="width:100%; border-color:#f85149; color:#f85149; background: rgba(248, 81, 73, 0.05);">
+            🔄 Recargar Lista de Usuarios
+        </button>
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- Modal Cambiar Contraseña Admin -->
+<div id="adminPasswordModal" class="modal" style="display: none;">
+    <div class="modal-content" style="max-width: 400px;">
+        <span class="close" onclick="closeAdminPasswordModal()">&times;</span>
+        <h3 style="margin-bottom: 20px;">🔑 Restablecer Contraseña</h3>
+        <p style="margin-bottom: 15px; color: var(--text-muted);">Cambiando contraseña para: <b id="targetUserSpan"
+                style="color: #fff;"></b></p>
+
+        <label style="display:block; margin-bottom: 5px;">Nueva Contraseña</label>
+        <input type="password" id="adminNewPassword" class="filter-select" style="width: 100%; margin-bottom: 15px;">
+
+        <button class="btn-action btn-primary" onclick="submitAdminChangePassword()" style="width: 100%;">Guardar
+            Cambios</button>
+    </div>
+</div>
+
+<!-- Modal Cambiar Contraseña Propia (Perfil) -->
+<div id="profilePasswordModal" class="modal" style="display: none;">
+    <div class="modal-content" style="max-width: 400px;">
+        <span class="close" onclick="closeProfileModal()">&times;</span>
+        <h3 style="margin-bottom: 20px;">🔑 Cambiar Mi Contraseña</h3>
+
+        <label style="display:block; margin-bottom: 5px;">Nueva Contraseña</label>
+        <input type="password" id="selfNewPassword" class="filter-select" style="width: 100%; margin-bottom: 15px;">
+
+        <button class="btn-action btn-primary" onclick="submitSelfChangePassword()" style="width: 100%;">Actualizar
+            Contraseña</button>
+    </div>
 </div>
