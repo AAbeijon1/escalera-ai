@@ -1,0 +1,481 @@
+<script>
+    function openSettings() {
+        document.getElementById('settingsModal').style.display = 'flex';
+        loadWhitelist(); loadBlacklist(); loadDailyReportConfig(); loadSystemStatus();
+    }
+    function closeSettings() { document.getElementById('settingsModal').style.display = 'none'; }
+
+    async function loadSystemStatus() {
+        try {
+            const r = await fetch('/api/v2/system/status');
+            const d = await r.json();
+            const recips = d.recipients && d.recipients.length > 0 ? d.recipients.join(', ') : 'Ninguno configurado';
+            if (document.getElementById('confRecipients')) document.getElementById('confRecipients').innerHTML = recips;
+
+            // Updates para monitor LL000LL
+            if (d.ll_fix_enabled) {
+                document.getElementById('led-llfix').style.background = '#2ea44f';
+                document.getElementById('led-llfix').style.boxShadow = '0 0 5px #2ea44f';
+                document.getElementById('status-llfix-st').textContent = 'Activo (Vigilando)';
+                document.getElementById('status-llfix-st').style.color = '#2ea44f';
+                document.getElementById('status-llfix-to').textContent = 'Destino: destinatario@example.com';
+            } else {
+                document.getElementById('led-llfix').style.background = '#333';
+                document.getElementById('led-llfix').style.boxShadow = 'none';
+                document.getElementById('status-llfix-st').textContent = 'Inactivo';
+                document.getElementById('status-llfix-st').style.color = '#8b949e';
+                document.getElementById('status-llfix-to').textContent = '-';
+            }
+
+            // Updates para monitor Nocturno
+            const ledNight = document.getElementById('led-nightdet');
+            const statusNight = document.getElementById('status-nightdet-st');
+            const targetNight = document.getElementById('status-nightdet-to');
+            if (ledNight && statusNight) {
+                statusNight.textContent = d.night_det_status;
+                if (d.night_det_enabled) {
+                    ledNight.style.background = '#8b5cf6';
+                    ledNight.style.boxShadow = '0 0 5px #8b5cf6';
+                    statusNight.style.color = '#8b5cf6';
+                    if (targetNight) targetNight.textContent = 'Alertas: ' + (d.night_det_emails || '-');
+                } else {
+                    ledNight.style.background = '#333';
+                    ledNight.style.boxShadow = 'none';
+                    statusNight.style.color = '#8b949e';
+                    if (targetNight) targetNight.textContent = '-';
+                }
+            }
+
+            // Updates para monitor GLM-4
+            const ledGLM4 = document.getElementById('led-glm4');
+            const statusGLM4 = document.getElementById('status-glm4-st');
+            const targetGLM4 = document.getElementById('status-glm4-to');
+            if (ledGLM4 && statusGLM4) {
+                if (d.glm4_auditor_enabled) {
+                    ledGLM4.style.background = '#d97706';
+                    ledGLM4.style.boxShadow = '0 0 5px #d97706';
+                    statusGLM4.textContent = 'Activo (Doble Juez)';
+                    statusGLM4.style.color = '#d97706';
+                    if (targetGLM4) targetGLM4.textContent = 'Interceptando Alertas';
+                } else {
+                    ledGLM4.style.background = '#333';
+                    ledGLM4.style.boxShadow = 'none';
+                    statusGLM4.textContent = 'Inactivo';
+                    statusGLM4.style.color = '#8b949e';
+                    if (targetGLM4) targetGLM4.textContent = '-';
+                }
+            }
+        } catch (e) { console.error("Error status:", e); }
+    }
+    setInterval(loadSystemStatus, 15000);
+
+    function runPruneEvidence() {
+        if (!confirm("¿Estás seguro? Se borrarán videos huérfanos.")) return;
+        showToast("Limpiando...", "working");
+        fetch('/api/v2/tools/prune-evidence', { method: 'POST' }).then(() => showToast("Limpieza OK", "success"));
+    }
+
+    function runManualJudgeLost() {
+        if (confirm("¿Auditoría Batch 7 días?")) fetch('/api/v2/tools/manual-judge-lost', { method: 'POST' }).then(() => showToast("Iniciado", "success"));
+    }
+
+    async function runAuditLostLadders() {
+        if (confirm("¿Auditar rango de fechas?")) {
+            const f = document.getElementById('dFrom').value, t = document.getElementById('dTo').value;
+            await fetch('/api/v2/tools/audit-lost-ladders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date_from: f, date_to: t }) });
+            showToast("Finalizado", "success");
+        }
+    }
+
+    async function runDeepClean() {
+        if (confirm("¿Limpieza Masiva?")) {
+            const f = document.getElementById('dFrom').value, t = document.getElementById('dTo').value;
+            await fetch('/api/v2/tools/deep-clean-ladders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date_from: f, date_to: t }) });
+            showToast("Finalizado", "success");
+        }
+    }
+
+    async function runCleanNoLadder() {
+        if (confirm("¿Limpieza SIN?")) {
+            const f = document.getElementById('dFrom').value, t = document.getElementById('dTo').value;
+            await fetch('/api/v2/tools/clean-no-ladder', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date_from: f, date_to: t }) });
+            showToast("Finalizado", "success");
+        }
+    }
+
+    async function runExternalAuditGLM4() {
+        if (!confirm("¿Iniciar Auditoría Externa (Solo Notificación) con GLM-4?")) return;
+        const f = document.getElementById('dFrom').value, t = document.getElementById('dTo').value;
+        showToast("Iniciando Auditoría GLM-4...", "working");
+        try {
+            const res = await fetch('/api/v2/tools/external-audit-glm4', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ date_from: f, date_to: t })
+            });
+            const d = await res.json();
+            if (d.ok) {
+                showToast(`Finalizado. Revisados: ${d.checked}, Discrepancias: ${d.discrepancies}`, "success");
+            } else {
+                showToast("Error: " + d.error, "error");
+            }
+        } catch (e) {
+            showToast("Error de red", "error");
+        }
+    }
+
+    function runTestEmail() {
+        const e = document.getElementById('testEmailInput').value; if (!e) return;
+        showToast("Enviando...", "working");
+        fetch('/api/v2/tools/test-email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: e }) }).then(r => r.json()).then(d => showToast(d.ok ? 'Enviado' : 'Error', 'success'));
+    }
+
+    // Returns list
+    async function loadReturns() {
+        const box = document.getElementById('returnsList'); box.innerHTML = '<div style="color:#94a3b8; padding:10px;">Cargando...</div>';
+        try {
+            const r = await fetch(`/api/v2/status-returns?date_from=${document.getElementById('dFrom').value}&date_to=${document.getElementById('dTo').value}&strict=${document.getElementById('chkStrict').checked}` + (document.getElementById('filterType').value ? `&alert_type=${document.getElementById('filterType').value}` : ''));
+            const j = await r.json(); returnsCache = j.data || []; renderReturnsFromCache();
+        } catch (e) { }
+    }
+
+    function renderReturnsFromCache() {
+        const box = document.getElementById('returnsList'); box.innerHTML = '';
+        let f = returnsCache.filter(i => {
+            if (i.es_alerta) return true;
+            if (i.mensaje && i.mensaje.includes("Regresó")) return false;
+            return true;
+        });
+        if (!f.length) { box.innerHTML = '<div style="padding:20px;color:#94a3b8;text-align:center">Sin pendientes</div>'; return; }
+        f.forEach(i => {
+            const style = i.es_alerta ? 'status-alert' : 'status-ok';
+            const icon = i.es_alerta ? '⚠️' : '⏳';
+            const d = document.createElement('div'); d.className = `alert-card ${style}`; d.onclick = () => openHistory(i.patente);
+            d.innerHTML = `<div class="alert-header"><span class="plate-lg">${i.patente}</span><span class="time-badge">Salida: ${i.salida.split(' ')[1] || i.salida}</span></div><div class="alert-body"><span class="alert-msg">${icon} ${i.mensaje}</span></div>`;
+            box.appendChild(d);
+        });
+    }
+
+    function downloadPDF() {
+        const dFrom = document.getElementById('dFrom').value, dTo = document.getElementById('dTo').value;
+        const alertType = document.getElementById('filterType').value, isStrict = document.getElementById('chkStrict').checked;
+        const searchPlate = document.getElementById('txtSearchPlate').value.trim();
+        let url = `/api/v2/report/current_view?date_from=${dFrom}&date_to=${dTo}&strict=${isStrict}`;
+        if (alertType) url += `&alert_type=${alertType}`;
+        if (searchPlate) url += `&search_placa=${encodeURIComponent(searchPlate)}`;
+        window.open(url, '_blank');
+    }
+    function downloadHistoryReport() { const p = document.getElementById('histPlate').textContent; if (p) window.open(`/api/v2/report/history/${p}`, '_blank'); }
+    // --- LÓGICA NUEVA: LL000LL ---
+
+    // 1. Cargar estado del checkbox al abrir
+    async function loadLL000LLConfig() {
+        try {
+            const r = await fetch('/api/v2/config/ll000ll-status');
+            const d = await r.json();
+            document.getElementById('chkFixLLEnabled').checked = d.enabled;
+        } catch (e) { console.error("Error cargando config LL:", e); }
+    }
+
+    // 2. Guardar estado del checkbox (Servicio)
+    async function toggleLL000LLService() {
+        const enabled = document.getElementById('chkFixLLEnabled').checked;
+        try {
+            await fetch('/api/v2/config/ll000ll-status', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ enabled: enabled })
+            });
+            showToast(enabled ? "Servicio Activado" : "Servicio Desactivado", "success");
+        } catch (e) {
+            showToast("Error al guardar", "error");
+            // Revertir en caso de error
+            document.getElementById('chkFixLLEnabled').checked = !enabled;
+        }
+    }
+
+    // 3. Ejecutar botón manual
+    async function runFixLL000LL() {
+        const f = document.getElementById('dFrom').value;
+        const t = document.getElementById('dTo').value;
+
+        if (!confirm(`¿Estás seguro?\nSe modificarán todas las patentes formato LL000LL a LL000L? entre ${f} y ${t}.`)) return;
+
+        showToast("Procesando...", "working");
+
+        try {
+            const res = await fetch('/api/v2/tools/fix-ll000ll-manual', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ date_from: f, date_to: t })
+            });
+            const d = await res.json();
+            if (d.ok) {
+                showToast(`✅ ${d.modified} patentes corregidas.`, "success");
+            } else {
+                showToast("Error: " + d.error, "error");
+            }
+        } catch (e) {
+            showToast("Error de red", "error");
+        }
+    }
+
+    // Agregar la carga de config a la función de apertura existente
+    const originalOpenSettings = window.openSettings;
+    window.openSettings = function () {
+        originalOpenSettings(); // Ejecuta lo que ya hacía antes
+        loadLL000LLConfig();    // Carga lo nuevo
+        loadGLM4AuditorConfig();
+        loadNightDetConfig();
+
+        // Inicializar fechas de auditoría si están vacías
+        const auditFrom = document.getElementById('audit-date-from');
+        const auditTo = document.getElementById('audit-date-to');
+        if (auditFrom && !auditFrom.value) {
+            const today = new Date().toISOString().split('T')[0];
+            auditFrom.value = today;
+            auditTo.value = today;
+        }
+    };
+
+    // --- LÓGICA NUEVA: CARGA MANUAL ---
+
+    function openManualEntryModal() {
+        document.getElementById('manualEntryModal').style.display = 'flex';
+    }
+
+    function closeManualEntryModal() {
+        document.getElementById('manualEntryModal').style.display = 'none';
+        document.getElementById('manualEntryForm').reset();
+    }
+
+    async function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = error => reject(error);
+        });
+    }
+
+    async function submitManualEntry() {
+        const plate = document.getElementById('m_plate').value;
+        const cam = document.getElementById('m_cam').value;
+        const dir = document.getElementById('m_dir').value;
+        const esc = document.getElementById('m_esc').value === 'true';
+        const filePlate = document.getElementById('m_img_plate').files[0];
+        const fileAuto = document.getElementById('m_img_auto').files[0];
+        const timestamp = document.getElementById('m_timestamp').value;
+
+        if (!plate || !filePlate || !fileAuto) {
+            showToast("Faltan datos obligatorios", "error");
+            return;
+        }
+
+        showToast("Guardando registro...", "working");
+
+        try {
+            const imgPlateB64 = await fileToBase64(filePlate);
+            const imgAutoB64 = await fileToBase64(fileAuto);
+
+            const res = await fetch('/api/v2/events/manual-entry', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    plate: plate,
+                    direction: dir,
+                    has_escalera: esc,
+                    camera_id: parseInt(cam),
+                    img_plate_b64: imgPlateB64,
+                    img_auto_b64: imgAutoB64,
+                    event_timestamp: timestamp || null
+                })
+            });
+
+            const d = await res.json();
+            if (d.ok) {
+                showToast("✅ Registro guardado con éxito", "success");
+                closeManualEntryModal();
+                if (window.resetLoad) window.resetLoad(); // Recargar tabla si estamos en index
+            } else {
+                showToast("Error: " + (d.error || "Desconocido"), "error");
+            }
+        } catch (e) {
+            console.error(e);
+            showToast("Error de conexión", "error");
+        }
+    }
+
+    // --- LÓGICA NUEVA: AUDITORÍA NOCTURNA ---
+
+    let nightAuditInterval = null;
+
+    async function runNightAudit() {
+        // Obtenemos fechas de los campos locales de la tarjeta de auditoría
+        const dFrom = document.getElementById('audit-date-from').value;
+        const dTo = document.getElementById('audit-date-to').value;
+        const tStart = document.getElementById('audit-time-start').value;
+        const tEnd = document.getElementById('audit-time-end').value;
+
+        if (!dFrom || !dTo || !tStart || !tEnd) {
+            showToast("Debes seleccionar fechas y horas para la auditoría", "error");
+            return;
+        }
+
+        if (!confirm(`¿Iniciar auditoría horaria (${tStart} a ${tEnd}) entre ${dFrom} y ${dTo}?`)) return;
+
+        // UI Reset
+        document.getElementById('btn-night-audit').disabled = true;
+        document.getElementById('night-audit-progress-container').style.display = 'block';
+        document.getElementById('night-audit-result').style.display = 'none';
+        updateNightAuditUI("Iniciando...", 0);
+
+        try {
+            const res = await fetch('/api/v2/tools/night-audit/start', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    date_from: dFrom,
+                    date_to: dTo,
+                    time_start: tStart,
+                    time_end: tEnd
+                })
+            });
+
+
+            const data = await res.json();
+
+            if (data.ok) {
+                pollNightAuditStatus(data.task_id);
+            } else {
+                showToast("Error al iniciar", "error");
+                document.getElementById('btn-night-audit').disabled = false;
+            }
+        } catch (e) {
+            showToast("Error de red", "error");
+            document.getElementById('btn-night-audit').disabled = false;
+        }
+    }
+
+    function updateNightAuditUI(msg, progress) {
+        document.getElementById('night-audit-status-text').textContent = msg;
+        document.getElementById('night-audit-percentage').textContent = progress + "%";
+        document.getElementById('night-audit-progress-bar').style.width = progress + "%";
+    }
+
+    function pollNightAuditStatus(taskId) {
+        if (nightAuditInterval) clearInterval(nightAuditInterval);
+
+        nightAuditInterval = setInterval(async () => {
+            try {
+                const res = await fetch(`/api/v2/tools/night-audit/status/${taskId}`);
+                const data = await res.json();
+
+                updateNightAuditUI(data.msg, data.progress);
+
+                if (data.status === 'completed' || data.status === 'failed') {
+                    clearInterval(nightAuditInterval);
+                    document.getElementById('btn-night-audit').disabled = false;
+
+                    if (data.status === 'completed' && data.pdf_url) {
+                        document.getElementById('night-audit-result').style.display = 'block';
+                        document.getElementById('night-audit-pdf-link').href = data.pdf_url;
+
+                        // Renderizar galería de fotos encontradas
+                        const gallery = document.getElementById('night-audit-gallery');
+                        if (gallery) {
+                            gallery.innerHTML = '';
+                            if (data.detections && data.detections.length > 0) {
+                                data.detections.forEach(det => {
+                                    const card = document.createElement('div');
+                                    card.style = "background: #161b22; border-radius: 4px; border: 1px solid #30363d; overflow: hidden; font-size: 10px; text-align: left;";
+                                    card.innerHTML = `
+                                        <img src="data:image/jpeg;base64,${det.img_b64}" style="width:100%; height:80px; object-fit: cover;">
+                                        <div style="padding: 5px;">
+                                   <div style="color: #8b949e;">${det.ts.split(' ')[1]}</div>
+                                            <div style="color: #f59e0b; font-weight: bold;">Vehículo Detectado</div>
+                                        </div>
+                                    `;
+                                    gallery.appendChild(card);
+                                });
+                            }
+                        }
+                        showToast("Auditoría Finalizada", "success");
+                    }
+                    else if (data.status === 'failed') {
+                        showToast("Error en auditoría: " + data.msg, "error");
+                    }
+                }
+            } catch (e) {
+                console.error("Polling error:", e);
+            }
+        }, 2000);
+    }
+
+    // --- LÓGICA NUEVA: GLM-4 AUDITOR ---
+
+    async function loadGLM4AuditorConfig() {
+        try {
+            const r = await fetch('/api/v2/config/glm4-auditor-status');
+            const d = await r.json();
+            document.getElementById('chkGLM4AuditorEnabled').checked = d.enabled;
+        } catch (e) { console.error("Error cargando config GLM:", e); }
+    }
+
+    async function toggleGLM4Auditor() {
+        const enabled = document.getElementById('chkGLM4AuditorEnabled').checked;
+        try {
+            await fetch('/api/v2/config/glm4-auditor-status', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ enabled: enabled })
+            });
+            showToast(enabled ? "Auditoría Doble Activada" : "Auditoría Doble Desactivada", "success");
+            loadSystemStatus();
+        } catch (e) {
+            showToast("Error al guardar", "error");
+            document.getElementById('chkGLM4AuditorEnabled').checked = !enabled;
+        }
+    }
+</script>
+<script>
+    async function loadNightDetConfig() {
+        try {
+            const res = await fetch('/api/v2/config/night-detection');
+            const d = await res.json();
+            if (document.getElementById('night-det-enabled')) {
+                document.getElementById('night-det-enabled').checked = d.enabled;
+                document.getElementById('night-det-start').value = d.start_time;
+                document.getElementById('night-det-end').value = d.end_time;
+                document.getElementById('night-det-emails').value = d.emails;
+            }
+        } catch (e) {
+            console.error("Error al cargar config nocturna:", e);
+        }
+    }
+
+    async function saveNightDetConfig() {
+        const payload = {
+            enabled: document.getElementById('night-det-enabled').checked,
+            start_time: document.getElementById('night-det-start').value,
+            end_time: document.getElementById('night-det-end').value,
+            emails: document.getElementById('night-det-emails').value
+        };
+
+        try {
+            const res = await fetch('/api/v2/config/night-detection', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const d = await res.json();
+            if (d.ok) {
+                showToast("Configuración Nocturna guardada", "success");
+            } else {
+                showToast("Error al guardar", "error");
+            }
+        } catch (e) {
+            showToast("Error de red", "error");
+        }
+    }
+</script>

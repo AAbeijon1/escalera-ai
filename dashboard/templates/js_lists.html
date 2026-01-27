@@ -1,0 +1,48 @@
+<script>
+  async function loadFixList() {
+      const c = document.getElementById('fixContainer');
+      c.innerHTML = '<div style="padding:20px; text-align:center; color:#888;">Cargando...</div>';
+      try {
+          const r = await fetch('/api/v2/tools/fix-candidates');
+          const data = await r.json();
+          if (!data.length) { c.innerHTML = '<div style="padding:20px; text-align:center; color:#555;">No hay pendientes.</div>'; return; }
+          let html = '';
+          data.forEach(item => {
+              const pImg = item.img_patente ? `<img src="data:image/jpeg;base64,${item.img_patente}" style="width:80px; height:40px; object-fit:contain; border:1px solid #30363d; border-radius:4px; cursor:zoom-in" onclick="openFullImage(${item.id}, 'img_patente')">` : '-';
+              html += `<div id="fix_row_${item.id}" style="display:grid; grid-template-columns: 1fr 100px 100px 150px; gap:10px; padding:10px 15px; border-bottom:1px solid #30363d; align-items:center;"><div style="font-family:'JetBrains Mono'; font-weight:800; font-size:1rem; color:#fff;">${item.patente}</div><div>${pImg}</div><div>...</div><div style="display:flex; gap:5px;"><input type="text" id="inp_fix_${item.id}" class="form-input" style="margin:0; padding:5px; width:80px;" placeholder="CORRECTA"><button class="btn-action btn-primary" style="padding:0 10px;" onclick="saveFix(${item.id})">💾</button></div></div>`;
+          });
+          c.innerHTML = html;
+      } catch(e) { c.innerHTML = 'Error'; }
+  }
+
+  async function saveFix(eventId) {
+      const val = document.getElementById(`inp_fix_${eventId}`).value.trim().toUpperCase();
+      if(val.length<3)return;
+      await fetch('/api/ocr/update', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({pid:eventId, user_plate:val, user_auth:true})});
+      document.getElementById(`fix_row_${eventId}`).remove();
+      showToast("Corregida", "success");
+  }
+
+  async function loadWhitelist() { 
+      try {
+          const r=await fetch('/api/v2/config/whitelist'); const d=await r.json(); 
+          const c=document.getElementById('wlContainer'); c.innerHTML='';
+          d.items.forEach(p=>{c.innerHTML+=`<div style="display:flex;justify-content:space-between;padding:4px 8px;border-bottom:1px solid #2a3441;color:#e2e8f0"><span>${p}</span><button onclick="delWhitelist('${p}')" style="background:none;border:none;color:#f85149;cursor:pointer">✕</button></div>`;});
+      } catch(e){}
+  }
+  async function addWhitelist() { 
+      const i=document.getElementById('newWlPlate');
+      await fetch('/api/v2/config/whitelist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plate:i.value.toUpperCase()})});
+      i.value=''; loadWhitelist();
+  }
+  async function delWhitelist(p) { 
+      if(confirm('¿Borrar?')) { await fetch(`/api/v2/config/whitelist/${p}`,{method:'DELETE'}); loadWhitelist(); } 
+  }
+  async function loadBlacklist() { 
+      try {
+          const r=await fetch('/api/v2/config/blacklist'); const d=await r.json(); 
+          const c=document.getElementById('blContainer'); c.innerHTML='';
+          d.items.forEach(p=>{c.innerHTML+=`<div style="display:flex;justify-content:space-between;padding:6px 8px;border-bottom:1px solid #2a3441;color:#e2e8f0"><span>${p}</span></div>`;});
+      } catch(e){}
+  }
+</script>

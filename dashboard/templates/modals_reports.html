@@ -1,0 +1,57 @@
+<div id="tab-reportes" class="tab-content">
+    
+    <div class="settings-group-card">
+        <h4 class="settings-group-title" style="color: var(--accent-warn);">⚠️ Reporte 1: Vehículos Pendientes (No llegaron)</h4>
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+            <input type="checkbox" id="chkPendingEnabled"> <label for="chkPendingEnabled" style="color:white;font-weight:bold;cursor:pointer;">Habilitar</label>
+        </div>
+        <div style="display:flex; gap:10px; margin-bottom:10px;">
+            <div style="flex:1;">
+                <label style="font-size:11px; color:#888;">Hora</label>
+                <input type="time" step="1" id="timePending" class="form-input" style="margin:0;">
+            </div>
+            <div style="flex:2;">
+                <label style="font-size:11px; color:#888;">Email (separar por comas)</label>
+                <input type="text" id="emailPending" class="form-input" style="margin:0;" placeholder="correo1@x.com, correo2@x.com">
+            </div>
+        </div>
+        <button class="btn-action" style="width:100%; font-size:11px; background:rgba(255,255,255,0.05);" onclick="testDailyReport('pending_report')">🧪 Probar Envío (Pendientes)</button>
+    </div>
+
+    <div class="settings-group-card">
+        <h4 class="settings-group-title" style="color: var(--accent-success);">✅ Reporte 2: Movimientos Completos (Fueron y Vinieron)</h4>
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+            <input type="checkbox" id="chkFullEnabled"> <label for="chkFullEnabled" style="color:white;font-weight:bold;cursor:pointer;">Habilitar</label>
+        </div>
+        <div style="display:flex; gap:10px; margin-bottom:10px;">
+            <div style="flex:1;">
+                <label style="font-size:11px; color:#888;">Hora</label>
+                <input type="time" step="1" id="timeFull" class="form-input" style="margin:0;">
+            </div>
+            <div style="flex:2;">
+                <label style="font-size:11px; color:#888;">Email (separar por comas)</label>
+                <input type="text" id="emailFull" class="form-input" style="margin:0;" placeholder="correo1@x.com, correo2@x.com">
+            </div>
+        </div>
+        <button class="btn-action" style="width:100%; font-size:11px; background:rgba(255,255,255,0.05);" onclick="testDailyReport('full_report')">🧪 Probar Envío (Completo)</button>
+    </div>
+
+    <div class="settings-group-card">
+        <h4 class="settings-group-title" style="color: #a855f7;">🗄️ Reporte 3: Generar Retroactivo (Email)</h4>
+        <div style="display:flex; gap:10px; margin-bottom:10px;">
+            <div style="flex:1;">
+                <label style="font-size:11px; color:#888;">Fecha Objetivo</label>
+                <input type="date" id="retroDate" class="form-input" style="margin:0;">
+            </div>
+            <div style="flex:2;">
+                <label style="font-size:11px; color:#888;">Email Destino</label>
+                <input type="text" id="retroEmail" class="form-input" style="margin:0;" placeholder="a@b.com, c@d.com">
+            </div>
+        </div>
+        <button class="btn-action" style="width:100%; font-size:11px; background:rgba(168, 85, 247, 0.05); color:#a855f7; border-color:#a855f7;" onclick="runRetroactiveEmail()">📧 Enviar Reporte Retroactivo Ahora</button>
+    </div>
+
+    <div class="settings-group-card" style="text-align:center; border:none; background:transparent;">
+        <button class="btn-action btn-primary" style="width:100%; padding:10px;" onclick="saveDailyReportConfig()">💾 GUARDAR CONFIGURACIONES</button>
+    </div>
+</div>

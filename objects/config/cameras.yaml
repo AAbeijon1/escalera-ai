@@ -1,0 +1,10 @@
+camaras:
+  - id: 16
+    nombre: Porton Principal (Canal 16)
+    fuente: "/srv/capture/data/CAM16"  # <--- Ruta a la carpeta
+    linea_verde: "699,277,1285,1071"
+    roi:
+      include: [[783, 176], [1919, 407], [1906, 1079], [16, 1073]]
+      exclude: [
+        [[1914,401], [1912,4], [35,13], [35,1037], [786,167]]
+      ]

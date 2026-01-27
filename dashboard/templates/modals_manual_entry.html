@@ -1,0 +1,67 @@
+<div id="manualEntryModal" class="modal" style="display:none; align-items:center; justify-content:center;">
+    <div class="modal-content" style="width:500px; max-width:95vw; background:#151b2b; border:1px solid #334155;">
+        <div class="history-header" style="border-bottom:1px solid #334155; margin-bottom:15px; padding-bottom:10px;">
+            <div class="history-title">📄 Cargar Evento Manual</div>
+            <button class="close-btn" onclick="closeManualEntryModal()">×</button>
+        </div>
+
+        <form id="manualEntryForm" onsubmit="event.preventDefault(); submitManualEntry();">
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px; margin-bottom:15px;">
+                <label>
+                    Patente
+                    <input type="text" id="m_plate" class="form-input" placeholder="AA123BB" required
+                        style="text-transform:uppercase; background:#0f172a; border:1px solid #334155; color:white; width:100%;">
+                </label>
+                <label>
+                     Fecha/Hora
+                    <input type="datetime-local" id="m_timestamp" class="form-input"
+                        style="background:#0f172a; border:1px solid #334155; color:white; width:100%; color-scheme:dark;">
+                </label>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px; margin-bottom:15px;">
+                <label>
+                    Cámara
+                    <select id="m_cam" class="form-input"
+                        style="background:#0f172a; border:1px solid #334155; color:white; width:100%;">
+                        <option value="16">16 (Entrada)</option>
+                        <option value="17">17 (Salida)</option>
+                    </select>
+                </label>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px; margin-bottom:15px;">
+                <label>
+                    Dirección
+                    <select id="m_dir" class="form-input"
+                        style="background:#0f172a; border:1px solid #334155; color:white; width:100%;">
+                        <option value="IN">ENTRADA</option>
+                        <option value="OUT">SALIDA</option>
+                    </select>
+                </label>
+                <label>
+                    Escalera
+                    <select id="m_esc" class="form-input"
+                        style="background:#0f172a; border:1px solid #334155; color:white; width:100%;">
+                        <option value="true">CON ESCALERA</option>
+                        <option value="false">SIN ESCALERA</option>
+                    </select>
+                </label>
+            </div>
+
+            <div style="margin-bottom:15px;">
+                <label style="display:block; margin-bottom:5px;">Foto Patente</label>
+                <input type="file" id="m_img_plate" accept="image/*" required style="font-size:12px; color:#888;">
+            </div>
+
+            <div style="margin-bottom:20px;">
+                <label style="display:block; margin-bottom:5px;">Foto Vehículo (General)</label>
+                <input type="file" id="m_img_auto" accept="image/*" required style="font-size:12px; color:#888;">
+            </div>
+
+            <button type="submit" class="btn-action btn-primary" style="width:100%; padding:10px; font-weight:bold;">
+                💾 GUARDAR REGISTRO
+            </button>
+        </form>
+    </div>
+</div>

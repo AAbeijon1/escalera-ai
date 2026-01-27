@@ -1,0 +1,57 @@
+<div id="settingsModal">
+    <div class="settings-content" style="width: 900px; height: 700px; max-height: 95vh;">
+        <div class="history-header">
+            <div class="history-title">Panel de Control</div>
+            <button class="close-btn" onclick="closeSettings()">×</button>
+        </div>
+
+        <div class="settings-layout">
+            <div class="settings-nav">
+                <button class="nav-btn active" onclick="switchTab('tab-listas', this)">📋 Listas de Acceso</button>
+                <button class="nav-btn" onclick="switchTab('tab-reportes', this)">📊 Reportes y Tests</button>
+                {% if user != 'NetandWork' %}
+                <button class="nav-btn" onclick="switchTab('tab-mantenimiento', this)">🛠️ Mantenimiento</button>
+                {% endif %}
+                <button class="nav-btn" onclick="switchTab('tab-identificacion', this); loadFixList();" style="color: var(--accent-primary); border-left-color: var(--accent-primary);">🆔 IDENTIFICACION</button>
+            </div>
+
+            <div class="settings-panels">
+                
+                <div id="tab-listas" class="tab-content active">
+                    <div class="settings-group-card">
+                        <h4 class="settings-group-title">Gestión de Autorizados (Whitelist)</h4>
+                        <div style="display:flex; gap:10px; margin-bottom: 5px;">
+                            <input type="text" id="newWlPlate" class="form-input" placeholder="NUEVA: AA123BB" style="flex:1; text-transform:uppercase; margin-bottom:0;" onkeypress="if(event.key==='Enter') addWhitelist()">
+                            <button class="btn-action btn-primary" onclick="addWhitelist()" style="font-size:0.8rem;">+</button>
+                        </div>
+                        <div id="wlContainer" style="height: 180px; overflow-y: auto; background: var(--input-bg); border: 1px solid var(--border); border-radius: 6px; padding: 5px;"></div>
+                    </div>
+                    <div class="settings-group-card">
+                        <h4 class="settings-group-title">Gestión de NO Autorizados (Detectados)</h4>
+                        <div style="display:flex; gap:10px; margin-bottom: 5px;">
+                            <input type="text" id="newBlPlate" class="form-input" placeholder="NUEVA: AA123BB" style="flex:1; text-transform:uppercase; margin-bottom:0;" disabled>
+                            <button class="btn-action btn-primary" style="font-size:0.8rem;" disabled>+</button>
+                        </div>
+                        <div id="blContainer" style="height: 180px; overflow-y: auto; background: var(--input-bg); border: 1px solid var(--border); border-radius: 6px; padding: 5px;"></div>
+                    </div>
+                </div>
+
+                {% include 'modals_reports.html' %}
+
+                {% if user != 'NetandWork' %}
+                    {% include 'modals_maintenance.html' %}
+                {% endif %}
+
+                <div id="tab-identificacion" class="tab-content">
+                    <div class="settings-group-card" style="padding:0; overflow:hidden; border:none; background:transparent;">
+                        <h4 class="settings-group-title" style="padding:15px; margin:0; background: var(--bg-card); border:1px solid var(--border); border-bottom:none; border-radius: 8px 8px 0 0;">CORRECCIÓN DE LECTURAS (Patentes con ?)</h4>
+                        <div id="fixContainer" style="height: 450px; overflow-y: auto; background: var(--input-bg); border: 1px solid var(--border); border-top:none; border-radius: 0 0 8px 8px;">
+                            <div style="padding:20px; text-align:center; color:#555;">Cargando...</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

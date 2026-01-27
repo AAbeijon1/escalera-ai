@@ -1,0 +1,20 @@
+camaras:
+  - id: 16
+    nombre: Porton Principal (Canal 16)
+    fuente: "/srv/capture/data/CAM16"  # <--- Ruta a la carpeta
+    linea_verde: "699,277,1285,1071"
+    roi:
+      include: [[783, 176], [1919, 407], [1906, 1079], [16, 1073]]
+      exclude: [
+        [[1914,401], [1912,4], [35,13], [35,1037], [786,167]]
+      ]
+  
+  - id: 17
+    nombre: Porton Lateral (Canal 17)
+    fuente: "/srv/capture/data/CAM17"  # <--- Ruta a la carpeta
+    linea_verde: "1460,503,285,633"
+    roi:
+      include: [[450,1076], [166,315], [1056,206], [1571,581], [1904,534], [1912,1076]]
+      exclude: [
+        [[0,4], [1913,3], [1914,524], [1574,575], [1059,201], [158,306]]
+      ]

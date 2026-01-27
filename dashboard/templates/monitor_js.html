@@ -1,0 +1,44 @@
+<script>
+    // Variables globales compartidas entre módulos
+    let currentPage = 1;
+    let isLoading = false;
+    let hasMore = true;
+    let observer;
+    let returnsCache = [];
+
+    // --- ICONOS SVG ---
+    // Icono genérico de cámara (por compatibilidad)
+    const cameraIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
+    
+    // 🚗 Icono de Auto
+    const carIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M14 17h-4"/></svg>`;
+
+    // 🔢 Icono de Patente
+    const plateIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 12h.01"/><path d="M7 12h.01"/><path d="M17 12h.01"/><path d="M6 6v12"/><path d="M18 6v12"/></svg>`;
+
+    // Inicialización
+    window.onload = () => { 
+        initDates(); 
+        setupObserver(); 
+        resetAndLoad(); 
+        loadWhitelist(); 
+        loadBlacklist(); 
+    };
+
+    // Listener global de escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === "Escape") {
+            // Prioridad de cierre: Imagen > Historial > Configuración > Ayuda
+            if(document.getElementById('imgModal').style.display === 'flex') closeImgModal();
+            else if(document.getElementById('historyModal').style.display === 'flex') closeHistory();
+            else if(document.getElementById('settingsModal').style.display === 'flex') closeSettings();
+            else if(document.getElementById('helpModal').style.display === 'flex') closeHelp(); // <--- NUEVA LÍNEA AGREGADA
+        }
+    });
+</script>
+
+{% include 'js_core.html' %}
+{% include 'js_ui.html' %}
+{% include 'js_reports.html' %}
+{% include 'js_lists.html' %}
+{% include 'js_maintenance.html' %}

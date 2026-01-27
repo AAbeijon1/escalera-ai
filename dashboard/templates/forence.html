@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis Forense | Escalera AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0b0e14; --panel: #151a23; --accent: #ef4444; --text: #e2e8f0; --border: #2a3441; }
+        body { background-color: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; margin: 0; padding: 0; height: 100vh; display: flex; flex-direction: column; }
+        
+        header { padding: 15px 30px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: var(--panel); }
+        h1 { font-size: 1.2rem; margin: 0; display: flex; align-items: center; gap: 10px; }
+        .badge { background: rgba(239, 68, 68, 0.15); color: var(--accent); border: 1px solid var(--accent); padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; font-weight: 800; letter-spacing: 1px; }
+        .plate { font-family: 'JetBrains Mono', monospace; font-size: 1.5rem; font-weight: 700; color: #fff; background: #000; padding: 5px 15px; border-radius: 6px; border: 1px solid #fff; }
+
+        .container { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: #000; }
+        
+        .video-panel { position: relative; display: flex; flex-direction: column; border-right: 1px solid var(--border); }
+        .video-header { position: absolute; top: 20px; left: 20px; z-index: 10; background: rgba(0,0,0,0.7); padding: 10px 15px; border-radius: 8px; backdrop-filter: blur(4px); border-left: 4px solid; }
+        .header-out { border-color: #10b981; } /* Verde salida */
+        .header-in { border-color: #ef4444; } /* Rojo entrada */
+        
+        .label { font-size: 0.8rem; text-transform: uppercase; font-weight: 700; color: #94a3b8; }
+        .timestamp { font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; font-weight: 600; color: #fff; }
+        
+        video { width: 100%; height: 100%; object-fit: contain; background: #050505; }
+        
+        .status-overlay { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; background: rgba(0,0,0,0.8); z-index: 5; }
+        .loader { border: 4px solid #333; border-top: 4px solid var(--accent); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .controls { grid-column: span 2; padding: 20px; background: var(--panel); border-top: 1px solid var(--border); display: flex; justify-content: center; gap: 20px; }
+        button { background: var(--border); color: #fff; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; transition: background 0.2s; }
+        button:hover { background: #3b82f6; }
+        button.primary { background: var(--accent); }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🚨 EVIDENCIA FORENSE <span class="badge">INCIDENTE CRÍTICO</span></h1>
+    <div id="plateContainer" class="plate">CARGANDO...</div>
+</header>
+
+<div class="container">
+    <div class="video-panel">
+        <div class="video-header header-out">
+            <div class="label">MOMENTO SALIDA (CON ESCALERA)</div>
+            <div class="timestamp" id="tsOut">--/--/-- --:--</div>
+        </div>
+        <div id="overlayOut" class="status-overlay"><div class="loader"></div></div>
+        <video id="vidOut" controls loop playsinline></video>
+    </div>
+
+    <div class="video-panel">
+        <div class="video-header header-in">
+            <div class="label">MOMENTO ENTRADA (SIN ESCALERA)</div>
+            <div class="timestamp" id="tsIn">--/--/-- --:--</div>
+        </div>
+        <div id="overlayIn" class="status-overlay"><div class="loader"></div></div>
+        <video id="vidIn" controls loop playsinline></video>
+    </div>
+</div>
+
+<div class="controls">
+    <button onclick="syncPlay()">▶ Reproducir Sincronizado</button>
+    <button onclick="location.reload()">↻ Recargar Videos</button>
+</div>
+
+<script>
+    const EVENT_ID = "{{EVENT_ID}}";
+    
+    async function loadData() {
+        try {
+            const res = await fetch(`/api/forence/data/${EVENT_ID}`);
+            const data = await res.json();
+            
+            if(data.error) { alert(data.error); return; }
+
+            document.getElementById('plateContainer').textContent = data.patente;
+            document.getElementById('tsIn').textContent = data.ts_in;
+            document.getElementById('tsOut').textContent = data.ts_out;
+
+            setupVideo('vidOut', 'overlayOut', data.video_out);
+            setupVideo('vidIn', 'overlayIn', data.video_in);
+
+        } catch(e) { console.error(e); }
+    }
+
+    function setupVideo(vidId, overlayId, src) {
+        const vid = document.getElementById(vidId);
+        const overlay = document.getElementById(overlayId);
+        
+        vid.src = src;
+        
+        // Verificar si el archivo existe intentando cargarlo
+        vid.onerror = () => {
+            overlay.style.display = 'flex';
+            overlay.innerHTML = '<div style="text-align:center">⏳ PROCESANDO VIDEO...<br><small>El sistema está recuperando el video del NVR.<br>Recargue en unos segundos.</small></div>';
+        };
+
+        vid.oncanplay = () => {
+            overlay.style.display = 'none';
+        };
+    }
+
+    function syncPlay() {
+        const v1 = document.getElementById('vidOut');
+        const v2 = document.getElementById('vidIn');
+        v1.currentTime = 0;
+        v2.currentTime = 0;
+        v1.play();
+        v2.play();
+    }
+
+    loadData();
+    // Auto recarga si el video no esta listo (polling simple)
+    setInterval(() => {
+        const v1 = document.getElementById('vidOut');
+        if(v1.networkState === 3) v1.load(); // 3 = NO_SOURCE
+    }, 5000);
+
+</script>
+</body>
+</html>

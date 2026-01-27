@@ -1,0 +1,86 @@
+<script>
+  function initDates() {
+    const now = new Date();
+    // Adjust to local ISO string (dumb way but works for local dev usually, or better use explicit formatting)
+    const toLocalISO = (d) => {
+      const pad = (n) => n.toString().padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    };
+
+    const dStart = new Date(now);
+    dStart.setHours(0, 0, 0, 0);
+
+    document.getElementById('dFrom').value = toLocalISO(dStart);
+    document.getElementById('dTo').value = toLocalISO(now);
+
+    const retro = document.getElementById('retroDate');
+    if (retro) retro.value = now.toISOString().split('T')[0];
+  }
+
+  function setupObserver() {
+    observer = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting && hasMore && !isLoading) loadNextPage();
+    }, { rootMargin: '200px' });
+    const sentinel = document.getElementById('sentinel');
+    if (sentinel) observer.observe(sentinel);
+  }
+
+  function resetAndLoad() {
+    currentPage = 1; hasMore = true;
+    document.getElementById('feedList').innerHTML = '<div id="sentinel"></div>';
+    setupObserver(); loadNextPage(); loadReturns();
+  }
+
+  function toggleFilterStyle() {
+    const s = document.getElementById('filterType');
+    s.classList.toggle('active-alert', s.value === 'LOST');
+  }
+
+  async function loadNextPage() {
+    if (isLoading || !hasMore) return;
+    isLoading = true;
+    const dFrom = document.getElementById('dFrom').value, dTo = document.getElementById('dTo').value;
+    const alertType = document.getElementById('filterType').value, isStrict = document.getElementById('chkStrict').checked;
+    const searchPlate = document.getElementById('txtSearchPlate').value.trim();
+    const list = document.getElementById('feedList');
+
+    let url = `/api/v2/events?date_from=${dFrom}&date_to=${dTo}&page=${currentPage}&limit=20&strict=${isStrict}`;
+    if (alertType) url += `&alert_type=${alertType}`;
+    if (searchPlate) url += `&search_placa=${searchPlate}`;
+
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Error de red');
+      const data = await res.json();
+      
+      const badge = document.getElementById('totalCountBadge');
+      if (data.total_count !== undefined && badge) {
+        badge.style.display = 'inline-block';
+        badge.innerText = `${data.total_count} eventos encontrados`;
+      }
+
+      if (!data.items || data.items.length === 0) {
+        hasMore = false;
+        if (currentPage === 1) list.innerHTML = '<div style="text-align:center; padding:20px; color:#888;">Sin resultados</div>';
+      } else {
+        data.items.forEach(ev => {
+          const row = document.createElement('div');
+          row.className = 'event-card';
+          row.onclick = (e) => { if (e.target.tagName !== 'IMG' && !e.target.classList.contains('close-modal-btn')) openHistory(ev.patente); };
+
+          const authHtml = ev.autorizado ? '<span class="badge badge-si">SI</span>' : '<span class="badge badge-no">NO</span>';
+          const dirClass = ev.direccion === 'Entra' ? 'dir-in' : 'dir-out';
+          const escHtml = ev.escalera === 'CON' ? '<span class="badge badge-con">CON</span>' : '<span class="badge badge-sin">SIN</span>';
+
+          let media = '';
+          if (ev.img_patente) media += `<img class="thumb" src="data:image/jpeg;base64,${ev.img_patente}" onclick="showModal(${ev.id}, 'patente'); event.stopPropagation();">`;
+          if (ev.img_auto) media += `<img class="thumb" src="data:image/jpeg;base64,${ev.img_auto}" onclick="showModal(${ev.id}, 'auto'); event.stopPropagation();">`;
+
+          row.innerHTML = `<div class="cell-time">${ev.fecha_hora}</div><div class="cell-plate">${ev.patente}</div><div>${authHtml}</div><div class="${dirClass}">${ev.direccion === 'Entra' ? '← ENT' : 'SAL →'}</div><div>${escHtml}</div><div class="media-preview">${media}</div>`;
+          document.getElementById('sentinel').before(row);
+        });
+        if (!data.next_page) hasMore = false; else currentPage++;
+      }
+    } catch (e) { hasMore = false; console.error(e); } finally { isLoading = false; }
+  }
+</script>

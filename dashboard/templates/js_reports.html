@@ -1,0 +1,155 @@
+<script>
+    // Estado de Servicios (Luces y Destinatarios)
+    function updateStatusLights(backendOk, pConfig, fConfig, systemStatus) {
+        const ledV = document.getElementById('led-vigilance');
+        const stV = document.getElementById('status-vigilance-st');
+        const toV = document.getElementById('status-vigilance-to');
+
+        const ledR1 = document.getElementById('led-rep1');
+        const stR1 = document.getElementById('status-rep1-st');
+        const toR1 = document.getElementById('status-rep1-to');
+
+        const ledR2 = document.getElementById('led-rep2');
+        const stR2 = document.getElementById('status-rep2-st');
+        const toR2 = document.getElementById('status-rep2-to');
+
+        const ledLL = document.getElementById('led-llfix');
+        const stLL = document.getElementById('status-llfix-st');
+        const toLL = document.getElementById('status-llfix-to');
+
+        if (!ledV) return;
+
+        if (backendOk) {
+            // --- 1. JUEZ IA (Desde systemStatus) ---
+            ledV.style.background = "#3fb950";
+            ledV.style.boxShadow = "0 0 5px #3fb950";
+            stV.textContent = "Activo (Vigilando)";
+            stV.style.color = "#3fb950";
+
+            // Extraer destinatarios del Juez desde el backend
+            let judgeEmails = "No config";
+            if (systemStatus && systemStatus.recipients && systemStatus.recipients.length > 0) {
+                judgeEmails = systemStatus.recipients.join(', ');
+            }
+            // Mostrar en pantalla (truncado si es muy largo visualmente en CSS, pero completo en tooltip)
+            toV.textContent = `Destino: ${judgeEmails}`;
+            toV.title = judgeEmails;
+
+            // --- 2. REPORTE PENDIENTES ---
+            if (pConfig && pConfig.enabled) {
+                ledR1.style.background = "#3fb950";
+                ledR1.style.boxShadow = "0 0 5px #3fb950";
+                stR1.textContent = `Programado (${pConfig.time || '18:00'})`;
+                stR1.style.color = "#3fb950";
+                toR1.textContent = `Destino: ${pConfig.email}`;
+                toR1.title = pConfig.email;
+            } else {
+                ledR1.style.background = "#333";
+                ledR1.style.boxShadow = "none";
+                stR1.textContent = "Deshabilitado";
+                stR1.style.color = "#888";
+                toR1.textContent = "-";
+            }
+
+            // --- 3. REPORTE COMPLETO ---
+            if (fConfig && fConfig.enabled) {
+                ledR2.style.background = "#3fb950";
+                ledR2.style.boxShadow = "0 0 5px #3fb950";
+                stR2.textContent = `Programado (${fConfig.time || '20:00'})`;
+                stR2.style.color = "#3fb950";
+                toR2.textContent = `Destino: ${fConfig.email}`;
+                toR2.title = fConfig.email;
+            } else {
+                ledR2.style.background = "#333";
+                ledR2.style.boxShadow = "none";
+                stR2.textContent = "Deshabilitado";
+                stR2.style.color = "#888";
+                toR2.textContent = "-";
+            }
+
+            // --- 4. CORRECCIÓN LL000LL ---
+            if (systemStatus && systemStatus.ll_fix_enabled) {
+                if (ledLL) {
+                    ledLL.style.background = "#3fb950";
+                    ledLL.style.boxShadow = "0 0 5px #3fb950";
+                    stLL.textContent = "Activo (Vigilando)";
+                    stLL.style.color = "#3fb950";
+                    toLL.textContent = "Destino: destinatario@example.com";
+                }
+            } else {
+                if (ledLL) {
+                    ledLL.style.background = "#333";
+                    ledLL.style.boxShadow = "none";
+                    stLL.textContent = "Inactivo";
+                    stLL.style.color = "#888";
+                    toLL.textContent = "-";
+                }
+            }
+
+        } else {
+            // Backend caído
+            ledV.style.background = "#f85149";
+            stV.textContent = "Desconectado";
+            stV.style.color = "#f85149";
+            toV.textContent = "Error de conexión";
+        }
+    }
+
+    // ... (RESTO DEL CÓDIGO IGUAL: loadDailyReportConfig, saveDailyReportConfig, testDailyReport, runRetroactiveEmail) ...
+    async function loadDailyReportConfig() {
+        try {
+            const res = await fetch('/api/v2/config/daily-report');
+            const d = await res.json();
+            const resSys = await fetch('/api/v2/system/status');
+            const sysData = await resSys.json();
+
+            const p = d.pending_report || {};
+            if (document.getElementById('chkPendingEnabled')) document.getElementById('chkPendingEnabled').checked = p.enabled || false;
+            if (document.getElementById('timePending')) document.getElementById('timePending').value = p.time || "18:00:00";
+            if (document.getElementById('emailPending')) document.getElementById('emailPending').value = p.email || "";
+
+            const f = d.full_report || {};
+            if (document.getElementById('chkFullEnabled')) document.getElementById('chkFullEnabled').checked = f.enabled || false;
+            if (document.getElementById('timeFull')) document.getElementById('timeFull').value = f.time || "20:00:00";
+            if (document.getElementById('emailFull')) document.getElementById('emailFull').value = f.email || "";
+
+            updateStatusLights(true, p, f, sysData);
+        } catch (e) { console.error(e); updateStatusLights(false); }
+    }
+
+    async function saveDailyReportConfig() {
+        const pEmail = document.getElementById('emailPending').value;
+        const fEmail = document.getElementById('emailFull').value;
+        const payload = {
+            pending_report: { enabled: document.getElementById('chkPendingEnabled').checked, time: document.getElementById('timePending').value, email: pEmail },
+            full_report: { enabled: document.getElementById('chkFullEnabled').checked, time: document.getElementById('timeFull').value, email: fEmail }
+        };
+        try {
+            const res = await fetch('/api/v2/config/daily-report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            const d = await res.json();
+            if (d.ok) { showToast("Guardado", "success"); loadDailyReportConfig(); }
+            else alert("Error: " + d.detail);
+        } catch (e) { console.error(e); alert("Error de conexión"); }
+    }
+
+    async function testDailyReport(type) {
+        await saveDailyReportConfig();
+        showToast("Enviando...", "working");
+        try {
+            const res = await fetch('/api/v2/tools/test-daily-report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: type }) });
+            const d = await res.json();
+            if (d.ok) showToast("Enviado", "success"); else alert("Error: " + d.error);
+        } catch (e) { showToast("Error red", "error"); }
+    }
+
+    async function runRetroactiveEmail() {
+        const date = document.getElementById('retroDate').value, email = document.getElementById('retroEmail').value;
+        if (!date || !email) { alert("Complete fecha y email"); return; }
+        showToast("Generando...", "working");
+        try {
+            const res = await fetch('/api/v2/tools/run-retro-report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date: date, email: email }) });
+            const d = await res.json();
+            if (d.ok) showToast("Enviado", "success"); else alert("Error: " + d.error);
+        } catch (e) { showToast("Error red", "error"); }
+    }
+</script>
