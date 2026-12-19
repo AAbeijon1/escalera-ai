@@ -2,11 +2,14 @@
 import os
 import subprocess
 import time
+from dotenv import load_dotenv
 
-NVR_USER = ""
-NVR_PASS = ""
-NVR_IP = "localhost"
-NVR_PORT = "554"
+load_dotenv()
+
+NVR_USER = os.getenv("NVR_USER", "")
+NVR_PASS = os.getenv("NVR_PASS", "")
+NVR_IP = os.getenv("NVR_IP", "")
+NVR_PORT = os.getenv("NVR_PORT", "554")
 CHANNEL = 16
 
 # 2025-12-27 21:46:57 is the target.

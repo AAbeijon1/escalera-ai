@@ -56,7 +56,7 @@ templates = Jinja2Templates(directory=TEMPLATES_DIR)
 # --- NVR & EMAIL ---
 NVR_USER = os.getenv("NVR_USER", "")
 NVR_PASS = os.getenv("NVR_PASS", "")
-NVR_IP   = os.getenv("NVR_IP", "localhost") 
+NVR_IP   = os.getenv("NVR_IP", "") 
 NVR_PORT = os.getenv("NVR_PORT", "554")
 
 raw_recipients = os.getenv('ALERT_RECIPIENTS', '')
@@ -68,7 +68,7 @@ SMTP_CONFIG = {
     'user': os.getenv('SMTP_USER', ''),
     'password': os.getenv('SMTP_PASSWORD', ''),
     'recipients': recipients_list,
-    'admin_email': 'destinatario@example.com' 
+    'admin_email': os.getenv('ADMIN_EMAIL', 'destinatario@example.com') 
 }
 
 # --- LLM CONFIG (JUEZ) ---

@@ -1,10 +1,10 @@
 #!/bin/bash
 set -e
 
-REMOTE_USER="root"
-REMOTE_HOST="testing.example.com"
-REMOTE_PASS=""
-REMOTE_DIR="/srv/dashboard/"
+REMOTE_USER="${REMOTE_USER:-root}"
+REMOTE_HOST="${REMOTE_HOST:?Definir REMOTE_HOST (host de testing)}"
+REMOTE_PASS="${REMOTE_PASS:?Definir REMOTE_PASS (password de testing)}"
+REMOTE_DIR="${REMOTE_DIR:-/srv/dashboard/}"
 
 echo "🚀 Deploying to Testing Server ($REMOTE_HOST)..."
 

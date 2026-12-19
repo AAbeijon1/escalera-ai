@@ -2,12 +2,15 @@ import os
 import subprocess
 import socket
 from datetime import datetime, timedelta
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # --- CONFIGURACIÓN A PROBAR ---
-NVR_IP = "localhost"  # La IP que estamos probando
-NVR_PORT = 554
-NVR_USER = ""
-NVR_PASS = ""
+NVR_IP = os.getenv("NVR_IP", "")  # IP del NVR (configurar en .env)
+NVR_PORT = int(os.getenv("NVR_PORT", "554"))
+NVR_USER = os.getenv("NVR_USER", "")
+NVR_PASS = os.getenv("NVR_PASS", "")
 CHANNEL = 16
 
 def check_port(ip, port):

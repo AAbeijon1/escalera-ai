@@ -1,0 +1,5 @@
+# Copiar a ocr/config/whitelist.txt (ignorado por git) y completar con las
+# patentes autorizadas reales. Las patentes de este ejemplo son ficticias.
+AA000AA
+AB123CD
+AAA000

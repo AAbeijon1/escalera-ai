@@ -13,7 +13,7 @@ load_dotenv()
 # === Configuración desde .env o valores por defecto ===
 NVR_USERNAME = os.getenv("NVR_USER", "")
 NVR_PASSWORD = os.getenv("NVR_PASS", "")
-NVR_IP = os.getenv("NVR_IP", "localhost")
+NVR_IP = os.getenv("NVR_IP", "")
 NVR_PORT = os.getenv("NVR_PORT", "554")
 
 BASE_TMP = "/srv/capture/tmp"

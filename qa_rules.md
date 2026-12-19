@@ -10,10 +10,10 @@
 - **Tecnología:** FastAPI + Jinja2 + PostgreSQL + Vanilla JS.
 
 ## 2. Credenciales de Acceso
-El sistema tiene autenticación dura. Usa estas credenciales para el Login:
-- **Usuario:** 
-- **Password:** 
-*(Fuente: `routes_auth.py`)*
+El sistema usa autenticación con usuario y contraseña. Las credenciales de prueba no se versionan: se pasan por variables de entorno o gestor de secretos.
+- **Usuario:** variable de entorno `QA_USER`
+- **Password:** variable de entorno `QA_PASSWORD`
+*(Los usuarios viven en la tabla `users`; ver `routes_auth.py`.)*
 
 ## 3. Misión de Prueba (Checklist)
 

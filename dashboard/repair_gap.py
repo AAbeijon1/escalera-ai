@@ -3,14 +3,17 @@ import os
 import subprocess
 import sys
 from datetime import datetime, timedelta
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Auto-flush stdout
 sys.stdout.reconfigure(line_buffering=True)
 
-NVR_USER = ""
-NVR_PASS = ""
-NVR_IP = "localhost"
-NVR_PORT = "554"
+NVR_USER = os.getenv("NVR_USER", "")
+NVR_PASS = os.getenv("NVR_PASS", "")
+NVR_IP = os.getenv("NVR_IP", "")
+NVR_PORT = os.getenv("NVR_PORT", "554")
 CHANNEL = 16
 OUTPUT_DIR = "/srv/capture/data/CAM16"
 TMP_DIR = "/srv/capture/tmp"

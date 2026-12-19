@@ -1,4 +1,5 @@
 # /srv/dashboard/agent_auditor.py
+import os
 import time
 import sys
 import logging
@@ -13,7 +14,7 @@ from app.utils.email_sender import send_email_via_smtp
 from psycopg2.extras import RealDictCursor
 
 # --- CONFIGURACIÓN DEL AGENTE ---
-TARGET_EMAIL = "destinatario@example.com"
+TARGET_EMAIL = os.getenv("ADMIN_EMAIL", "destinatario@example.com")
 CHECK_INTERVAL = 60  # Revisar cada 60 segundos (ajustable)
 CONFIDENCE_THRESHOLD = 0.8 # Solo corregir si la IA está muy segura
 

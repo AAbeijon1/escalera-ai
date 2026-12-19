@@ -2,7 +2,7 @@
   "pending_report": {
     "enabled": true,
     "time": "14:30:00",
-    "email": "\"destinatario@example.com\", \"destinatario2@example.com\"",
+    "email": "\"destinatario1@example.com\", \"destinatario2@example.com\"",
     "last_run": "2026-01-27"
   },
   "full_report": {

@@ -55,7 +55,8 @@ async def auth_middleware(request: Request, call_next):
     response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return response
 
-app.add_middleware(SessionMiddleware, secret_key="", max_age=None, same_site="lax", https_only=False)
+# En produccion definir SESSION_SECRET_KEY en .env; sin ella se usa un secreto efimero por arranque.
+app.add_middleware(SessionMiddleware, secret_key=os.getenv("SESSION_SECRET_KEY") or os.urandom(32).hex(), max_age=None, same_site="lax", https_only=False)
 
 # --- RECURSOS ESTÁTICOS ---
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

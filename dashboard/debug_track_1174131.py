@@ -1,14 +1,18 @@
 
+import os
 import psycopg2
 from psycopg2.extras import RealDictCursor
 import sys
+from dotenv import load_dotenv
+
+load_dotenv()
 
 DB_CONFIG = {
-    'host': 'localhost',
-    'port': '5432',
-    'database': 'escalera',
-    'user': '',
-    'password': ''
+    'host': os.getenv('DB_HOST', 'localhost'),
+    'port': os.getenv('DB_PORT', '5432'),
+    'database': os.getenv('DB_NAME', 'escalera'),
+    'user': os.getenv('DB_USER', 'postgres'),
+    'password': os.getenv('DB_PASSWORD', '')
 }
 
 def get_direction_from_centroids(cursor, track_id):

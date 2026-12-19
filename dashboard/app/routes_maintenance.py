@@ -112,7 +112,7 @@ def clean_no_ladder(date_from: str = Body(..., embed=True), date_to: str = Body(
     logging.info(f"🧹 LIMPIEZA SIN ESCALERA START: {date_from} -> {date_to}")
     conn = get_db_connection()
     stats = { "checked": 0, "corrected_to_con": 0 }
-    TARGET_EMAIL = "destinatario@example.com"
+    TARGET_EMAIL = os.getenv("ADMIN_EMAIL", "destinatario@example.com")
 
     try:
         monitor_data = get_status_returns(date_from, date_to, strict=False, alert_type="LOST")
@@ -149,7 +149,7 @@ def deep_clean_ladders(date_from: str = Body(..., embed=True), date_to: str = Bo
     logging.info(f"🧹 DEEP CLEAN START: {date_from} -> {date_to}")
     conn = get_db_connection()
     stats = { "checked": 0, "corrected_to_con": 0, "corrected_to_sin": 0 }
-    TARGET_EMAIL = "destinatario@example.com"
+    TARGET_EMAIL = os.getenv("ADMIN_EMAIL", "destinatario@example.com")
     try:
         monitor_data = get_status_returns(date_from, date_to, strict=False, alert_type="LOST")
         problematic_plates = [item['patente'] for item in monitor_data.get("data", []) if item.get('es_alerta')]
@@ -186,7 +186,7 @@ def external_audit_glm4(date_from: str = Body(..., embed=True), date_to: str = B
     logging.info(f"🔍 AUDITORÍA EXTERNA GLM-4 START: {date_from} -> {date_to}")
     conn = get_db_connection()
     stats = { "checked": 0, "discrepancies": 0 }
-    TARGET_EMAIL = "destinatario@example.com"
+    TARGET_EMAIL = os.getenv("ADMIN_EMAIL", "destinatario@example.com")
 
     try:
         # Obtenemos todos los eventos en el rango que no hayan sido auditados
@@ -333,7 +333,7 @@ def fix_ll000ll_manual(date_from: str = Body(..., embed=True), date_to: str = Bo
                     </table>
                 </body></html>
                 """
-                send_email_via_smtp(["destinatario@example.com"], f"🔧 Reporte Manual: {modified_count} patentes corregidas", html_body, [])
+                send_email_via_smtp([os.getenv("ADMIN_EMAIL", "destinatario@example.com")], f"🔧 Reporte Manual: {modified_count} patentes corregidas", html_body, [])
 
             return {"ok": True, "modified": modified_count}
             
@@ -733,7 +733,7 @@ def get_night_detection_config():
             "enabled": False,
             "start_time": "20:00",
             "end_time": "06:00",
-            "emails": "destinatario@example.com"
+            "emails": os.getenv("ADMIN_EMAIL", "destinatario@example.com")
         }
     with open(NIGHT_DETECTION_CONFIG_PATH, 'r') as f:
         return json.load(f)

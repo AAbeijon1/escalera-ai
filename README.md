@@ -63,3 +63,9 @@ YOLO. No se versionan tokens, contraseñas ni datos de infraestructura.
 ## 📄 Normas de QA
 
 El protocolo funcional de QA del dashboard está documentado en [`qa_rules.md`](./qa_rules.md).
+
+
+---
+
+> Plantilla de variables de entorno: [`.env.example`](./.env.example). Las credenciales reales
+> se configuran fuera del repositorio (`.env` o gestor de secretos).

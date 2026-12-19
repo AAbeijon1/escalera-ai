@@ -1,14 +1,18 @@
 
+import os
 import requests
 import psycopg2
 from datetime import datetime, timedelta
 import time
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Configuration
-DB_HOST = "localhost"
-DB_NAME = "escalera"
-DB_USER = ""
-DB_PASS = ""
+DB_HOST = os.getenv("DB_HOST", "localhost")
+DB_NAME = os.getenv("DB_NAME", "escalera")
+DB_USER = os.getenv("DB_USER", "postgres")
+DB_PASS = os.getenv("DB_PASSWORD", "")
 BASE_URL = "http://localhost:8051"
 
 def get_db_connection():
@@ -69,7 +73,7 @@ def test_time_filter(base_time):
     session = requests.Session()
     # Login
     login_url = f"{BASE_URL}/login"
-    login_data = {"username": "", "password": "", "next": "/"}
+    login_data = {"username": os.getenv("DASHBOARD_USER", ""), "password": os.getenv("DASHBOARD_PASSWORD", ""), "next": "/"}
     try:
         r = session.post(login_url, data=login_data)
         r.raise_for_status()

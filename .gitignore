@@ -22,7 +22,7 @@ __pycache__/
 # Environment variables
 .env
 */.env
-**/ .env
+**/.env
 
 # Models
 *.pt
@@ -38,3 +38,13 @@ roi_visualization_cam_16.jpg
 vscode_cli.tar.gz
 code
 Prompt_Contexto.txt
+
+
+# Datos sensibles / generados en runtime
+client_log.txt
+dashboard/client_log.txt
+dashboard/static/reports/
+dashboard/static/evidence/
+ocr/config/whitelist.txt
+ocr/config/whitelist.txt.bak
+qa_result.md
