@@ -12,7 +12,7 @@ from reportlab.lib.units import cm
 from reportlab.lib.utils import ImageReader
 from psycopg2.extras import RealDictCursor
 from openai import OpenAI
-from app.config import NVR_USER, NVR_PASS, NVR_IP, NVR_PORT, EVIDENCE_DIR, SMTP_CONFIG, download_semaphore, OPENROUTER_API_KEY, LLM_MODEL
+from app.config import NVR_USER, NVR_PASS, NVR_IP, NVR_PORT, EVIDENCE_DIR, SMTP_CONFIG, download_semaphore, OPENROUTER_API_KEY, LLM_MODEL, DASHBOARD_BASE_URL
 from app.database import get_db_connection
 
 def process_image_for_display(img_bytes):
@@ -94,7 +94,7 @@ def send_rich_alert_email(to_emails, patente, pdf_buffer, date_str, img_salida_b
     <table width="100%"><tr>
     <td align="center"><div style="color:#10b981;font-weight:bold;">SALIDA (Con) →</div><img src="cid:img_salida" style="width:200px;border:2px solid #10b981;"></td>
     <td align="center"><div style="color:#ef4444;font-weight:bold;">← ENTRADA (Sin)</div><img src="cid:img_entrada" style="width:200px;border:2px solid #ef4444;"></td>
-    </tr></table><br><a href="http://dashboard.example.com:8051/forence?id={event_id_in}" style="background:#dc2626;color:white;padding:10px;text-decoration:none;">📺 VER VIDEO</a></div></div></body></html>"""
+    </tr></table><br><a href="{DASHBOARD_BASE_URL}/forence?id={event_id_in}" style="background:#dc2626;color:white;padding:10px;text-decoration:none;">📺 VER VIDEO</a></div></div></body></html>"""
     
     msg.attach(MIMEText(html, 'html'))
     if img_salida_b64: 

@@ -58,6 +58,7 @@ NVR_USER = os.getenv("NVR_USER", "")
 NVR_PASS = os.getenv("NVR_PASS", "")
 NVR_IP   = os.getenv("NVR_IP", "") 
 NVR_PORT = os.getenv("NVR_PORT", "554")
+DASHBOARD_BASE_URL = os.getenv("DASHBOARD_BASE_URL", "http://localhost:8051").rstrip("/")
 
 raw_recipients = os.getenv('ALERT_RECIPIENTS', '')
 recipients_list = [e.strip() for e in raw_recipients.split(',') if e.strip()]
