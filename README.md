@@ -1,5 +1,7 @@
 # Escalera AI — Visión por Computadora para Control de Accesos
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
 ![Radiografía técnica de escalera-ai](https://raw.githubusercontent.com/wiki/AAbeijon1/escalera-ai/images/radiografia-tecnica.png)
 
 Sistema de visión por computadora de punta a punta que detecta el ingreso y egreso de
@@ -7,6 +9,13 @@ vehículos, determina si llevan escalera y lee la patente de forma automática. 
 Python + PostgreSQL con servicios event-driven (`LISTEN/NOTIFY`), OCR multimodal con LLM,
 doble juez IA para alertas, dashboard FastAPI, reportes por correo y herramientas de
 auditoría/forenses.
+
+## Impacto de negocio
+
+- **Control de acceso vehicular automatizado 24/7:** detecta ingresos y egresos, determina si el vehículo lleva escalera y lee la patente sin depender de la revisión manual de grabaciones.
+- **Menos falsos positivos:** doble juez IA y validación contra whitelist antes de emitir una alerta.
+- **Evidencia y auditoría:** eventos, capturas, reportes automáticos por correo y herramientas forenses para revisar cada caso.
+- **Operación desatendida:** pipeline event-driven sobre PostgreSQL, dashboard FastAPI con KPIs y mantenimiento programado.
 
 ## 📚 Documentación
 
@@ -69,3 +78,7 @@ El protocolo funcional de QA del dashboard está documentado en [`qa_rules.md`](
 
 > Plantilla de variables de entorno: [`.env.example`](./.env.example). Las credenciales reales
 > se configuran fuera del repositorio (`.env` o gestor de secretos).
+
+## 📄 Licencia
+
+MIT © 2026 Alejandro Abeijón. Ver [`LICENSE`](./LICENSE).
